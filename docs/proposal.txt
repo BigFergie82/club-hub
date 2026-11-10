@@ -1,0 +1,125 @@
+ClubHub | CSE 4095 Team Project Proposal
+1
+CSE 4095 - Agentic Programming | Team Project Proposal
+ClubHub
+A Club Sports Team Management Application
+1. Project Title and Team Members
+Project: ClubHub: A Club Sports Team Management Application
+Team members: Malcolm, Hiu, Sean, and Maximus
+2. Project Description and Motivation
+ClubHub is a full-stack web application that helps a student club sports team organize events, coordinate
+attendance, and track team expenses. Its intended users are student athletes and team officers who
+currently manage these activities through separate group messages, spreadsheets, and calendar entries.
+When information is spread across several tools, members can miss schedule changes, officers may
+struggle to estimate tournament attendance, and expenses can be difficult to review. ClubHub will provide a
+shared location for current event information, attendance responses, and a simple expense history.
+Members will know when and where to participate, while officers can plan activities and understand recorded
+team costs.
+The initial application will support one team. It will focus on coordination and recordkeeping; payment
+processing, university-system integrations, and automatic travel booking are outside the project scope.
+3. Main Features
+Core features committed for the MVP
+1. Event management: Officers can create, edit, and delete practices, tournaments, and meetings with a
+title, date and time, location, and description. The server validates the details, saves changes, and returns an
+updated event list. Members can view upcoming events and individual event details.
+2. Attendance tracking: Signed-in members can select attending, unavailable, or unsure for an event and
+change their response later. The application stores one response per member per event, updates
+attendance totals, and shows officers a participant list for planning.
+3. Expense tracking: Officers can add, edit, and delete expenses with an amount, category, date,
+description, and optional event association. The application stores each entry and calculates totals by
+category or event. Officers can filter the expense history to review relevant costs.
+Supporting functionality: Login and server-enforced member/officer roles will control access. Optional
+features, attempted only after the MVP works, include announcements, CSV expense exports, equipment
+inventory, and support for multiple teams.
+
+
+ClubHub | CSE 4095 Team Project Proposal
+2
+4. Application Architecture
+Front-end
+The browser interface will use responsive pages with consistent navigation. A login page will authenticate
+users. The dashboard will show upcoming events and allow members to reach their RSVP controls. Officers
+will also see a recorded-expense summary. The events page will list activities by date, and each event will
+have a details page with its description and attendance controls.
+Officers will use event forms to enter or modify scheduling information and an expenses page to record
+costs, filter entries, and review totals. Members will see event information and manage their own responses.
+The interface will display validation feedback and confirmation before deleting records.
+Back-end
+A Flask server will receive browser requests, authenticate users, check roles, validate submitted data, and
+read or update PostgreSQL records. It will implement rules such as restricting event and expense changes to
+officers, allowing members to change only their own RSVPs, and rejecting invalid amounts or missing
+required fields. Dashboard totals will be calculated from stored records.
+The server will use password hashing and session-based authentication, with CSRF protection for forms that
+change data. Authorization checks will run on the server for every protected operation. Templates will render
+database-backed pages, keeping the browser interface and server logic in one manageable application.
+Database and persistent operations
+PostgreSQL will permanently store four main data types: users (name, login details, and role), events
+(schedule and location details), RSVPs (user, event, and response), and expenses (amount, category, date,
+and optional event). Relationships will connect RSVPs to users and events and optionally connect expenses
+to events.
+Officers will create, retrieve, update, and delete events and expenses through the interface. Members will
+create, retrieve, update, or remove their own attendance responses. Deleting an event will remove its RSVP
+records; linked expenses will be preserved with their event association cleared. The MVP will use prepared
+member and officer accounts for demonstration rather than public registration.
+5. Technology and AI Tools
+Front-end: HTML, CSS, JavaScript, and Jinja templates.
+Back-end: Python with Flask; SQLAlchemy for database access and Flask-WTF for forms and CSRF
+protection.
+Database: PostgreSQL, with migration scripts to keep team environments consistent.
+Collaboration and testing: GitHub, Git branches and pull requests, pytest, and browser testing.
+Deployment: A Python-compatible host such as Render with a managed PostgreSQL database; final
+hosting details will be confirmed early.
+The team will use ChatGPT and Codex to refine requirements, scaffold code, suggest tests, and help
+diagnose errors. Each member will review and understand generated code, verify behavior, and check that it
+meets the agreed requirements before integrating it. Credentials will stay outside the repository.
+
+
+ClubHub | CSE 4095 Team Project Proposal
+3
+6. Development Plan and Team Responsibilities
+Each member will own an initial feature or technical area, including its implementation and testing. These
+responsibilities may evolve, and all members will participate in reviews, integration, and the final
+demonstration.
+Team
+member
+Initial responsibilities
+Malcolm
+Set up the repository and shared Flask structure; implement database models, migrations, login,
+and role checks; coordinate deployment.
+Hiu
+Develop the dashboard, shared navigation, responsive styling, and event pages/forms; integrate
+event creation, editing, and deletion with the server.
+Sean
+Implement attendance routes, database relationships, RSVP controls, and officer attendance
+views; test response updates and permissions.
+Maximus
+Implement expense routes, forms, filters, and totals; test calculations and deletion behavior;
+coordinate the demonstration checklist.
+The team will agree on database fields, route names, form inputs, and role permissions before building
+features. Work will be tracked through GitHub issues and short-lived branches. Pull requests will receive
+another member's review, and the team will integrate small changes regularly. Brief check-ins will identify
+blockers and keep shared interfaces consistent.
+Milestones relative to the project start
+Week 1 - Foundation: Finalize requirements and page sketches, configure the database, create demo
+accounts, and deploy a basic application that can save and retrieve a record.
+Week 2 - Events and attendance: Complete login, officer event management, and member RSVP
+workflows; integrate pages with persistent storage.
+Week 3 - Expenses and integration: Complete expense entry, editing, filters, and totals; integrate the
+dashboard and test the full MVP.
+Week 4 - Verification and demonstration: Fix defects, test permissions and deployed persistence, prepare
+documentation, and rehearse the demonstration. Optional features begin only if all core workflows pass.
+7. Challenges and Feasibility
+Database consistency: Concurrent RSVP changes and event deletion can leave duplicate or disconnected
+records. We will use foreign keys, a unique user-event constraint, transactions, and explicit deletion rules,
+then test those cases.
+Authentication and authorization: Hiding officer controls is insufficient to prevent unauthorized changes.
+We will enforce permissions on the server, hash passwords, protect state-changing forms, and test requests
+from both roles.
+Integration and deployment: Separate branches may conflict, and a locally working application may fail on
+its host. We will agree on shared interfaces early, review small changes, and deploy a database-backed
+workflow in the first milestone. Environment variables will hold connection settings and secrets.
+The project is feasible because the MVP is limited to one team and three connected workflows using
+standard web forms and database operations. The final demonstration will show an officer creating an event,
+a member responding, and an officer recording an expense, followed by a reload or new session to verify
+that the data persists.
+
