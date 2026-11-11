@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{ error.code }}{% endblock %}
+{% block content %}<section class="empty"><h1>{{ error.code }}: {{ error.name }}</h1><p>{% if error.code == 400 %}The form could not be accepted. Reload the page and try again.{% elif error.code == 403 %}This action is available to team officers only.{% elif error.code == 413 %}The submitted form is too large. Shorten the content and try again.{% else %}This page could not be found.{% endif %}</p><a href="{{ url_for('web.dashboard') }}">Return to dashboard</a></section>{% endblock %}

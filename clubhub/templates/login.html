@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="welcome"><div class="court" aria-hidden="true"><span></span></div><h1>Your team.<br>Your next game.</h1><p>Stay on top of practices, tournaments, and team meetings.</p></section>
+  <section class="login-panel"><h2>Welcome back</h2><p>Log in with your team account.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.email) }}
+      {{ field(form.password) }}
+      {{ form.submit(class='button') }}
+    </form>
+    <p class="hint">Need an account? Contact your team officer.</p>
+  </section>
+</div>
+{% endblock %}

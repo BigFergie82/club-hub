@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('web.events') }}">Back to events</a>
+<div class="page-heading"><div><span class="tag">{{ event.kind|title }}</span><h1>{{ event.title }}</h1></div></div>
+<article class="detail-panel"><dl><dt>When</dt><dd>{{ event.starts_at|team_date }}</dd><dt>Where</dt><dd>{{ event.location }}</dd></dl><h2>About this event</h2><p class="description">{{ event.description }}</p></article>
+{% endblock %}

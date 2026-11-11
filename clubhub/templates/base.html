@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ClubHub{% endblock %} | ClubHub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('web.dashboard') }}"><span class="crest" aria-hidden="true">CH</span>ClubHub</a>
+    {% if current_user.is_authenticated %}
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('web.dashboard') }}" {% if request.endpoint == 'web.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('web.events') }}" {% if request.endpoint in ['web.events', 'web.event_detail', 'web.event_new'] %}aria-current="page"{% endif %}>Events</a>
+    </nav>
+    <div class="account"><span>{{ current_user.name }} <small>{{ current_user.role|title }}</small></span><form method="post" action="{{ url_for('web.logout') }}">{{ logout_form.hidden_tag() }}<button class="quiet" type="submit">Log out</button></form></div>
+    {% endif %}
+  </header>
+  <main id="main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="notice {{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>ClubHub <span>One team. A shared schedule.</span></footer>
+</body>
+</html>

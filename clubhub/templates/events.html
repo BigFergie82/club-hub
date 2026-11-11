@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Dashboard' if dashboard else 'Events' }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="team-label">Team schedule</p><h1>{{ 'Coming up for the team' if dashboard else 'Events' }}</h1><p>{{ 'Welcome back, ' ~ current_user.name ~ '.' if dashboard else 'Practices, tournaments, and meetings in one place.' }}</p></div>
+{% if current_user.role == 'officer' %}<a class="button" href="{{ url_for('web.event_new') }}">Create event</a>{% endif %}</section>
+<section class="schedule" aria-label="{{ 'Upcoming events' if dashboard else 'All events' }}">
+<div class="section-heading"><h2>{{ 'Next on the schedule' if dashboard else 'Team events' }}</h2>{% if dashboard %}<a href="{{ url_for('web.events') }}">View all events</a>{% endif %}</div>
+{% for event in events %}
+<article class="event-row"><div class="date-block"><span>{{ event.starts_at|team_date('%b') }}</span><strong>{{ event.starts_at|team_date('%d') }}</strong><span>{{ event.starts_at|team_date('%Y') }}</span></div><div class="event-summary"><span class="tag">{{ event.kind|title }}</span><h3><a href="{{ url_for('web.event_detail', event_id=event.id) }}">{{ event.title }}</a></h3><p>{{ event.starts_at|team_date('%a at %I:%M %p %Z') }}</p><p>{{ event.location }}</p></div><a class="detail-link" href="{{ url_for('web.event_detail', event_id=event.id) }}" aria-label="View {{ event.title }}">View details</a></article>
+{% else %}
+<div class="empty"><h3>{{ 'No upcoming events yet' if dashboard else 'The schedule is ready for its first event' }}</h3><p>{{ 'Create a practice, tournament, or meeting to get the team started.' if current_user.role == 'officer' else 'Your officers will post team events here. Check back soon.' }}</p></div>
+{% endfor %}
+</section>
+{% endblock %}
