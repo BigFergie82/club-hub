@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">Officer workspace</p><h1>Recorded expenses</h1>
+<section class="card"><h2>Total recorded</h2><p class="total">{{ '%.2f'|format(total) }}</p><p>Sum of stored expense amounts in the team’s agreed currency.</p></section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if event else 'Create' }} event | ClubHub{% endblock %}
+{% block content %}
+<a href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">← Back</a>
+<p class="eyebrow">Officer workspace</p><h1>{{ 'Edit' if event else 'Create' }} event</h1>
+<p>Share the details your team needs. All fields are required.</p>
+<form method="post" class="card form-card">{{ form.hidden_tag() }}
+{% for field in [form.title, form.starts_at, form.location, form.description] %}
+  {{ field.label }}{{ field(aria_describedby=field.id ~ '-errors', aria_invalid='true' if field.errors else 'false') }}
+  <div id="{{ field.id }}-errors">{% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>
+{% endfor %}
+<p class="hint">Enter UTC time, not your device’s local time. For example, 18:00 UTC is 1:00 PM Eastern Standard Time.</p>
+<div class="actions">{{ form.submit() }}<a href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

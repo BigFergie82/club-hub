@@ -6,7 +6,7 @@ ClubHub helps student athletes and team officers coordinate events, attendance, 
 
 ## Project status
 
-Repository setup and planning. Application code, database migrations, demo accounts, and deployment are not implemented yet.
+Foundation implemented locally: application factory, session login/logout, member/officer checks, four database models, initial migration, account-creation command, and a database-backed dashboard with event cards and personal RSVP status. Event creation/editing/deletion, member RSVP updates/removal, event browsing, and officer attendance totals/participant lists are now implemented locally. Expense entry/editing/filtering and deployment remain pending. This package has not yet been pushed to GitHub or reviewed by the team.
 
 ## MVP
 
@@ -19,7 +19,7 @@ Payment processing, university integrations, and automatic travel booking are ou
 
 ## Planned stack
 
-Python, Flask, Jinja, HTML/CSS/JavaScript, SQLAlchemy, Flask-WTF, PostgreSQL, migration scripts, and pytest. A Python host such as Render with managed PostgreSQL is proposed; hosting remains to be confirmed.
+Python, Flask, Jinja, HTML/CSS/JavaScript, SQLAlchemy, Flask-WTF, PostgreSQL, migration scripts, and pytest. The chosen hosted-demo setup is Render for Flask and Supabase for PostgreSQL; see docs/DEPLOYMENT.md.
 
 ## Team
 
@@ -49,4 +49,50 @@ Keep decisions in repository documents and issues so everyone and their Codex se
 
 ## Local development
 
-Setup commands will be added with the first working Flask foundation. No install or run command is available yet. Never commit credentials or populated environment files.
+Requires Python 3.12+ and a PostgreSQL database you can create tables in.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Edit `.env`: generate your own `SECRET_KEY` and set `DATABASE_URL` to your local PostgreSQL connection. Flask loads this file through python-dotenv. Keep `SESSION_COOKIE_SECURE=false` for local HTTP only; use `true` on production HTTPS.
+
+```sh
+flask --app clubhub db upgrade
+flask --app clubhub create-demo-user --username officer --name "Team Officer" --role officer
+flask --app clubhub create-demo-user --username member --name "Team Member" --role member
+flask --app clubhub run
+```
+
+Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts are not overwritten. Open the local URL printed by Flask and sign in. There is no public registration.
+
+```sh
+python -m pytest -q
+```
+
+Tests use SQLite with foreign keys enabled unless `TEST_DATABASE_URL` is set. For PostgreSQL verification, point `TEST_DATABASE_URL` at an **empty, disposable test database** using the `postgresql+psycopg://` scheme; tests create and drop their tables. Never point tests at a development database containing records you want to keep.
+
+For an explicit SQLite-only local preview, set `DATABASE_URL=sqlite:///clubhub.db` in `.env`; this is a preview convenience, not the agreed deployment database.
+
+Before merging, run the full app tests against a separate disposable PostgreSQL database and verify migrations. The hosted Supabase schema is now initialized, but full app-to-database testing remains pending. See [foundation handoff](docs/FOUNDATION.md) and [Codex feature prompts](docs/CODEX_PROMPTS.md). Never commit credentials or populated environment files.
+
+
+## Trying events and attendance
+
+1. Sign in as an officer. Open Events → Create event, fill every field, and save. The date/time field is explicitly UTC.
+2. Open the event to edit its details or review the delete-confirmation screen. Visiting that screen does not delete anything.
+3. Sign out and use a member account. Open the event, choose Attending, Unavailable, or Unsure, and save. Reload or sign in again to verify persistence. Change or remove your response as needed.
+4. Sign in as an officer and open View attendance on that event. Counts and participants reflect stored responses.
+5. Members cannot create/edit/delete events or open the officer attendance page, even by entering its URL directly.
+
+Deletion removes event RSVPs and preserves linked expenses with their event_id cleared. Expenses still require the next implementation phase; the existing officer summary only totals stored records.
+
+See [event and attendance handoff](docs/EVENTS_ATTENDANCE.md). This is a local source package; it has not been pushed to GitHub.
+
+
+## Hosted demo setup
+
+[Deployment guide](docs/DEPLOYMENT.md) describes the Supabase project already created, Render configuration, secrets, verification, and remaining source-integration blockers. No public application deployment is live yet.
