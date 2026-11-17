@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: club-hub
+    runtime: python
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh scripts/start.sh
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: APP_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: BOOTSTRAP_DEMO_ACCOUNTS
+        value: "true"
+      - key: INITIAL_OFFICER_PASSWORD
+        sync: false
+      - key: INITIAL_MEMBER_PASSWORD
+        sync: false
+      - key: RATELIMIT_STORAGE_URI
+        value: memory://

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Attendance | {{ event.title }} | ClubHub{% endblock %}
+{% block content %}
+<a href="{{ url_for('events.detail', event_id=event.id) }}">← Event details</a><p class="eyebrow">Officer planning</p><h1>{{ event.title }}</h1><h2>Attendance</h2>
+<div class="stats">{% for value, label in responses %}<section class="card"><h3>{{ label }}</h3><p class="total">{{ counts[value] }}</p></section>{% endfor %}</div>
+<section class="card"><h2>Responses</h2>{% if rows %}<div class="table-scroll"><table><thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Response</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.username }}</td><td>{{ row.response|capitalize }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No responses yet. Members can RSVP from the event details page.</p>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Sign in | ClubHub{% endblock %}
+{% block content %}
+<section class="card login"><p class="eyebrow">Your team, together</p><h1>Welcome to ClubHub</h1>
+<p>Sign in with your prepared team account.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ form.username.label }}{{ form.username(autocomplete='username') }}
+  {% for error in form.username.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+  {{ form.password.label }}{{ form.password(autocomplete='current-password') }}
+  {% for error in form.password.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+  {{ form.submit() }}
+</form></section>
+{% endblock %}

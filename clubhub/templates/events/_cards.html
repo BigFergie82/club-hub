@@ -1,0 +1,13 @@
+{% macro event_cards(events, own) %}
+<div class="event-grid">
+{% for event in events %}
+<article class="card event-card">
+  <p class="eyebrow">{{ (event.starts_at|utc).strftime('%b %d, %Y') }}</p>
+  <h2><a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a></h2>
+  <p><time datetime="{{ (event.starts_at|utc).strftime('%Y-%m-%dT%H:%M:00Z') }}">{{ (event.starts_at|utc).strftime('%H:%M') }} UTC</time> · {{ event.location }}</p>
+  <p class="badge">Your RSVP: {{ own.get(event.id, 'Not responded')|replace('_', ' ')|capitalize }}</p>
+  <a class="text-link" href="{{ url_for('events.detail', event_id=event.id) }}">View event &amp; RSVP →</a>
+</article>
+{% endfor %}
+</div>
+{% endmacro %}
