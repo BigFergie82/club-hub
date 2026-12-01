@@ -6,5 +6,5 @@
 <div class="toolbar"><h2>Upcoming events</h2><div class="actions"><a href="{{ url_for('events.index') }}">All events</a>{% if g.user.role == 'officer' %}<a class="button" href="{{ url_for('events.create') }}">Create event</a>{% endif %}</div></div>
 {% if events %}{{ event_cards(events, own) }}
 {% else %}<section class="card"><h3>Your next event starts here</h3><p>No upcoming events yet. {% if g.user.role == 'officer' %}Create a practice, tournament, or team meeting.{% else %}Check back when your officers add the schedule.{% endif %}</p></section>{% endif %}
-{% if total is not none %}<section class="card"><h2>Recorded team expenses</h2><p class="total">{{ '%.2f'|format(total) }}</p><a href="{{ url_for('main.officer_summary') }}">View officer summary →</a></section>{% endif %}
+{% if total is not none %}<section class="card"><h2>Recorded team expenses</h2><p class="total">{{ '{:,.2f}'.format(total) }}</p><a href="{{ url_for('expenses.index') }}">View expense history</a></section>{% endif %}
 {% endblock %}

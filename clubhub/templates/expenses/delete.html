@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Delete expense | ClubHub{% endblock %}
+{% block content %}
+<h1>Delete expense?</h1>
+<section class="card expense-form">
+  <p><strong>{{ '{:,.2f}'.format(expense.amount) }}</strong> for {{ expense.category }} on {{ expense.date.isoformat() }}</p>
+  <p class="description">{{ expense.description }}</p>
+  <p>This action cannot be undone.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="actions"><button class="danger">Delete expense</button><a href="{{ url_for('expenses.index') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

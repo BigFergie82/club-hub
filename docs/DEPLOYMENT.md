@@ -12,9 +12,9 @@ The hosted database already has users, events, rsvps, expenses, and alembic_vers
 
 ## Integration status
 
-Application code and render.yaml are proposed on feature/supabase-render-demo for review. GitHub access has been restored. The application has not been merged or deployed publicly.
+The Flask foundation, event and attendance workflows, and `render.yaml` are on `main` through PR #1 (merge commit `4581075`). The existing Free Render service tracks `main`. Its build succeeded and startup failed before going live. On December 1, 2026, the Environment page was empty before configuration, and Supabase reported revision `c8e21f3a9012` and neither demo account. The expense branch is pending teammate review and hosted verification.
 
-An existing feature/flask-foundation branch has a different email-login/schema implementation. Leave that work untouched. This package is the username-login demo reviewed in this chat. Create or inspect a separate review branch from main, preserve the other branch, and reconcile the implementations with the team before merging. Never apply one branch's migrations to the other's database.
+The separate `feature/flask-foundation` branch has a different email-login schema. Use migrations from the username-login implementation on `main` for this deployed database.
 
 ## Required secrets
 
@@ -28,14 +28,13 @@ The tools used to create the Supabase project do not return its database passwor
 
 Hosted demo usernames are officer and member. Bootstrap creates missing accounts in one transaction and never resets an existing password. Once accounts exist, set BOOTSTRAP_DEMO_ACCOUNTS=false and remove the INITIAL_* password variables.
 
-## Deploy after code review
+## Restore the existing Render service
 
-1. Review feature/supabase-render-demo in BigFergie82/club-hub; repository access is connected.
-2. Review the separate feature branch and merge the agreed implementation to main after a teammate reviews it.
-3. In Render's confirmed Malcolm's workspace, create a Blueprint from the repository's render.yaml. Complete GitHub authorization for the private repository if needed.
-4. Review the Free web service configuration and supply required private secrets. Region virginia is near the selected Supabase us-east-1 database.
-5. Apply the Blueprint. Build installs requirements.txt. Startup runs forward Alembic migrations, optionally bootstraps demo accounts, then execs Gunicorn bound to 0.0.0.0:$PORT. Free services have no pre-deploy hook, so this demo intentionally runs one web instance and one Gunicorn worker.
-6. Verify deploy reaches live, /healthz returns 200, and the public HTTPS URL supports login → event creation → member RSVP → officer attendance. Verify new-session persistence and an app restart.
+1. Open the [existing Render service](https://dashboard.render.com/web/srv-dbudufijnfac73cut5cg) in Malcolm's workspace. It tracks the GitHub repository's `main` branch on the Free plan in Virginia.
+2. Match the production configuration in `render.yaml`. Use `pip install -r requirements.txt` to build, `sh scripts/start.sh` to start, and `/healthz` for the HTTP health check. Set production environment variables and required secrets in the service's Environment page.
+3. Deploy `main`. Startup runs forward Alembic migrations, optionally bootstraps both demo accounts, and starts Gunicorn bound to `0.0.0.0:$PORT`. The demo uses one web instance and one Gunicorn worker.
+4. Check that [the public health endpoint](https://club-hub-csjc.onrender.com/healthz) returns HTTP 200, [the login page](https://club-hub-csjc.onrender.com/login) loads, and both demo accounts exist. Disable bootstrap, remove the two initial password variables, and confirm the next deploy stays healthy.
+5. After the reviewed expenses PR reaches `main`, deploy that commit. Create an event as an officer, RSVP as a member, and record a linked expense as an officer. Verify member access restrictions and confirm the records survive a fresh login and a service restart.
 
 render.yaml was validated against Render's published JSON Schema. Render CLI is not installed, so platform-aware CLI validation remains pending. Run `render blueprints validate render.yaml` where the authenticated CLI is available before applying it.
 
@@ -54,7 +53,9 @@ Login throttling allows 10 POST attempts per normalized username per minute. For
 - Live PostgreSQL transaction checks passed for RSVP upserts, event/RSVP cascades, expense preservation, exact amounts, and rejection of invalid amounts; test records were rolled back.
 - The Supabase security advisor reported only informational RLS-without-policies notices, which are intentional for this server-only access model.
 - SQLite migration upgrade and schema-drift check passed. Gunicorn configuration/app import check passed.
-- Full app-to-Supabase HTTP verification remains pending the secret connection configuration and source integration.
+- On December 1, 2026, all 56 tests passed on a disposable local PostgreSQL 17.12 database. The suite covered concurrent RSVP writes, officer permissions, decimal expense totals and filters, and event deletion. A separate clean PostgreSQL database migrated to `c8e21f3a9012`, with row-level security enabled on all five application tables and no Alembic schema drift.
+- A local Edge smoke test at desktop and mobile widths verified officer event creation, member RSVP, officer linked expense entry, member access restrictions, category filtering, and persistence after a fresh login and local service restart. This smoke test used a disposable SQLite file.
+- Hosted HTTP and restart checks remain pending the private environment configuration and reviewed expense deployment.
 
 Official references:
 - https://supabase.com/docs/guides/database/connecting-to-postgres

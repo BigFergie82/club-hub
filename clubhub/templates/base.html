@@ -10,7 +10,7 @@
   {% if g.user %}<nav aria-label="Main navigation">
     <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
     <a href="{{ url_for('events.index') }}">Events</a>
-    {% if g.user.role == 'officer' %}<a href="{{ url_for('main.officer_summary') }}">Officer summary</a>{% endif %}
+    {% if g.user.role == 'officer' %}<a href="{{ url_for('expenses.index') }}">Expenses</a>{% endif %}
     <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sign out</button></form>
   </nav>{% endif %}</header>
   <main>

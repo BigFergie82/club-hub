@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% set heading = 'Edit expense' if expense else 'Record expense' %}
+{% block title %}{{ heading }} | ClubHub{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post" class="card form-card expense-form">
+  {{ form.hidden_tag() }}
+  {% for field in [form.amount, form.category, form.date, form.description, form.event_id] %}
+    {{ field.label }}
+    {% set attributes = {'aria_describedby': field.id ~ '-errors', 'aria_invalid': 'true' if field.errors else 'false'} %}
+    {% if field is sameas(form.amount) %}
+      {{ field(step='0.01', min='0.01', max='9999999999.99', **attributes) }}
+    {% else %}
+      {{ field(**attributes) }}
+    {% endif %}
+    <div id="{{ field.id }}-errors">
+      {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  <div class="actions">{{ form.submit() }}<a href="{{ url_for('expenses.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

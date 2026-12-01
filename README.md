@@ -6,7 +6,7 @@ ClubHub helps student athletes and team officers coordinate events, attendance, 
 
 ## Project status
 
-Foundation implemented locally: application factory, session login/logout, member/officer checks, four database models, initial migration, account-creation command, and a database-backed dashboard with event cards and personal RSVP status. Event creation/editing/deletion, member RSVP updates/removal, event browsing, and officer attendance totals/participant lists are now implemented locally. Expense entry/editing/filtering and deployment remain pending. This package has not yet been pushed to GitHub or reviewed by the team.
+The foundation, event management, and attendance workflows are on `main`. The expense feature branch adds officer expense recording, editing, deletion, filtering, and totals. Team review and hosted verification remain pending.
 
 ## MVP
 
@@ -77,7 +77,7 @@ Tests use SQLite with foreign keys enabled unless `TEST_DATABASE_URL` is set. Fo
 
 For an explicit SQLite-only local preview, set `DATABASE_URL=sqlite:///clubhub.db` in `.env`; this is a preview convenience, not the agreed deployment database.
 
-Before merging, run the full app tests against a separate disposable PostgreSQL database and verify migrations. The hosted Supabase schema is now initialized, but full app-to-database testing remains pending. See [foundation handoff](docs/FOUNDATION.md) and [Codex feature prompts](docs/CODEX_PROMPTS.md). Never commit credentials or populated environment files.
+Before merging, verify migrations and run the full app suite against a separate disposable PostgreSQL database. On December 1, 2026, the expense branch passed 56 tests on PostgreSQL 17.12 and 55 on SQLite (one PostgreSQL-only concurrency check skipped). The PostgreSQL migration reached `c8e21f3a9012` and Alembic detected no schema drift. Hosted app verification remains pending. See [foundation handoff](docs/FOUNDATION.md) and [Codex feature prompts](docs/CODEX_PROMPTS.md). Never commit credentials or populated environment files.
 
 
 ## Trying events and attendance
@@ -88,11 +88,17 @@ Before merging, run the full app tests against a separate disposable PostgreSQL 
 4. Sign in as an officer and open View attendance on that event. Counts and participants reflect stored responses.
 5. Members cannot create/edit/delete events or open the officer attendance page, even by entering its URL directly.
 
-Deletion removes event RSVPs and preserves linked expenses with their event_id cleared. Expenses still require the next implementation phase; the existing officer summary only totals stored records.
+Deletion removes event RSVPs and preserves linked expenses without their event association.
 
-See [event and attendance handoff](docs/EVENTS_ATTENDANCE.md). This is a local source package; it has not been pushed to GitHub.
+See [event and attendance handoff](docs/EVENTS_ATTENDANCE.md).
+
+## Trying expenses
+
+1. Sign in as an officer and open **Expenses**. Choose **Record expense**, enter the amount, category, date, and description, and optionally link an event.
+2. Save the expense, then filter the history by category, event, or **No linked event**. The total and both breakdowns include every matching entry across all pages.
+3. Edit the expense or delete it from the confirmation page. Members cannot access the expense pages.
 
 
 ## Hosted demo setup
 
-[Deployment guide](docs/DEPLOYMENT.md) describes the Supabase project already created, Render configuration, secrets, verification, and remaining source-integration blockers. No public application deployment is live yet.
+[Deployment guide](docs/DEPLOYMENT.md) covers the existing Render service and Supabase project, private configuration, and the remaining hosted checks.

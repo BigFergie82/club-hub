@@ -16,15 +16,17 @@ Status reflects local implementation only, not GitHub integration, deployment, o
 - [x] Add responsive navigation, dashboard, upcoming events, and event details.
 - [x] Add officer event creation, editing, deletion, validation, and delete confirmations.
 - [x] Add member RSVP creation, updates, and removal, plus officer counts/participant lists.
-- [ ] SQLite permission, repeated response, and deletion checks pass. Verify PostgreSQL behavior and real concurrent responses before integration.
+- [x] Verify permissions, RSVP uniqueness and updates, and event deletion on SQLite and PostgreSQL. PostgreSQL tests include simultaneous submissions through two authenticated sessions for the same member and event.
 
 ## Week 3: expenses and integration — Maximus, with team integration
 
-- [ ] Add officer expense creation, editing, deletion, and confirmation.
-- [ ] Validate amount, category, date, description, and optional event association.
-- [ ] Add history filters and category/event totals using exact monetary arithmetic.
-- [ ] Integrate officer dashboard expense summaries.
-- [ ] Test calculation accuracy, permissions, filters, and preservation of expenses after event deletion.
+- [x] Add officer expense creation, editing, deletion, and confirmation.
+- [x] Validate amount, category, date, description, and optional event association.
+- [x] Add history filters and category/event totals using exact monetary arithmetic.
+- [x] Integrate officer dashboard expense summaries.
+- [x] Add local tests for calculation accuracy, permissions, filters, and preservation of expenses after event deletion.
+- [x] Verify the expense workflow, filter totals, and preservation of linked expenses after event deletion against PostgreSQL.
+- [ ] Confirm currency and category rules with the team. The MVP currently uses currency-neutral amounts and free-text categories.
 
 ## Week 4: verification and demonstration — all members
 
