@@ -6,14 +6,14 @@ from flask_wtf import FlaskForm
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
-from wtforms import DateTimeLocalField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import DateField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.fields.choices import SelectChoice
-from wtforms.validators import DataRequired, Length
+from wtforms.validators import DataRequired, Length, ValidationError
 
 from .auth import login_required, officer_required
 from .extensions import db
 from .models import Event, RSVP, User
-from .timeutils import as_utc
+from .timeutils import EST, as_est
 
 events = Blueprint("events", __name__, url_prefix="/events")
 RESPONSES = [("attending", "Attending"), ("unavailable", "Unavailable"), ("unsure", "Unsure")]
@@ -25,10 +25,22 @@ def strip(value):
 
 class EventForm(FlaskForm):
     title = StringField("Event title", filters=[strip], validators=[DataRequired(), Length(max=150)])
-    starts_at = DateTimeLocalField("Date and time (UTC)", format="%Y-%m-%dT%H:%M", validators=[DataRequired()])
+    start_date = DateField("Date (EST)", validators=[DataRequired()])
+    start_time = StringField("Time (EST)", filters=[strip], validators=[DataRequired(), Length(max=20)])
     location = StringField("Location", filters=[strip], validators=[DataRequired(), Length(max=250)])
     description = TextAreaField("Description", filters=[strip], validators=[DataRequired(), Length(max=5000)])
     submit = SubmitField("Save event")
+
+    def validate_start_time(self, field):
+        try:
+            time = datetime.strptime(field.data.upper(), "%I:%M %p").time()
+        except ValueError:
+            raise ValidationError("Type a time with AM or PM, such as 7:30 PM.") from None
+        if self.start_date.data is not None:
+            try:
+                self.starts_at = datetime.combine(self.start_date.data, time, EST).astimezone(timezone.utc)
+            except OverflowError:
+                raise ValidationError("Choose an earlier date or time.") from None
 
 
 class RSVPForm(FlaskForm):
@@ -73,7 +85,7 @@ def index():
 def create():
     form = EventForm()
     if form.validate_on_submit():
-        event = Event(title=form.title.data, starts_at=form.starts_at.data.replace(tzinfo=timezone.utc),
+        event = Event(title=form.title.data, starts_at=form.starts_at,
                       location=form.location.data, description=form.description.data)
         db.session.add(event)
         db.session.commit()
@@ -97,10 +109,12 @@ def edit(event_id):
     event = find_event(event_id, lock=request.method == "POST")
     form = EventForm(obj=event)
     if request.method == "GET":
-        form.starts_at.data = as_utc(event.starts_at).replace(tzinfo=None)
+        local_start = as_est(event.starts_at)
+        form.start_date.data = local_start.date()
+        form.start_time.data = local_start.strftime("%I:%M %p").lstrip("0")
     if form.validate_on_submit():
         event.title = form.title.data
-        event.starts_at = form.starts_at.data.replace(tzinfo=timezone.utc)
+        event.starts_at = form.starts_at
         event.location = form.location.data
         event.description = form.description.data
         db.session.commit()

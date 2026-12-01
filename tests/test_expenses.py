@@ -38,6 +38,7 @@ def event_id(app):
 
 def test_officer_can_record_edit_and_delete_expense(client, app, event_id):
     login(client)
+    assert "Away tournament (2026-11-19)" in client.get("/expenses/new").text
     response = client.post("/expenses/new", data=expense_data(
         csrf_token=csrf(client, "/expenses/new"), event_id=str(event_id), category=" Travel "
     ), follow_redirects=True)

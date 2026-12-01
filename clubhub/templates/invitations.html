@@ -7,7 +7,8 @@
     <p>Share this code privately with new members. Multiple members can use it.</p>
     <label for="issued-code">Invitation code</label>
     <input id="issued-code" type="text" value="{{ code }}" readonly>
-    <p>Expires {{ (invite.expires_at|utc).strftime('%b %d, %Y at %H:%M UTC') }}. Replacing it prevents new signups with this code.</p>
+    {% set expiry = invite.expires_at|est %}
+    <p>Expires {{ expiry.strftime('%b %d, %Y') }} at {{ expiry.strftime('%I:%M %p EST').lstrip('0') }}. Replacing it prevents new signups with this code.</p>
   {% else %}
     <p>Generate a five-digit code for your club. New members can use it for seven days.</p>
   {% endif %}

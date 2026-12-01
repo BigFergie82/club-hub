@@ -84,7 +84,7 @@ Before merging, verify migrations and run the full app suite against a separate 
 
 ## Trying events and attendance
 
-1. Sign in as an officer. Open Events → Create event, fill every field, and save. The date/time field is explicitly UTC.
+1. Sign in as an officer. Open **Events → Create event**, pick the date, type a time like `7:30 PM`, and save. ClubHub uses EST (UTC−5) year-round.
 2. Open the event to edit its details or review the delete-confirmation screen. Visiting that screen does not delete anything.
 3. Sign out and use a member account. Open the event, choose Attending, Unavailable, or Unsure, and save. Reload or sign in again to verify persistence. Change or remove your response as needed.
 4. Sign in as an officer and open View attendance on that event. Counts and participants reflect stored responses.
