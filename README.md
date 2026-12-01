@@ -69,7 +69,7 @@ flask --app clubhub run
 
 Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts retain their original passwords. Open the local URL printed by Flask. The first screen offers invite-only account creation and a sign-in link for existing accounts.
 
-To invite someone, sign in as an officer and select **Invite a member** from the dashboard. Generate a code and share it privately. The recipient pastes the code into **Create account**, chooses a username and password, and signs in. A code expires after seven days and can create one member account.
+To invite someone, sign in as an officer and select **Invite a member** from the dashboard. Generate the club’s five-digit code and share it privately. Multiple new members can use the same code on **Create account**. The club has one active code at a time. Officers can revisit the page to see it or replace it. The code expires after seven days.
 
 ```sh
 python -m pytest -q
