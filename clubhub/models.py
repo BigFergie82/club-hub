@@ -21,8 +21,14 @@ class User(db.Model):
 
 class MemberInvite(db.Model):
     __tablename__ = "member_invites"
-    token_digest = db.Column(db.String(64), primary_key=True)
+    seed = db.Column("token_digest", db.String(64), primary_key=True)
     expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    # Earlier single-use invitations have no club slot.
+    club_slot = db.Column(db.Integer)
+    __table_args__ = (
+        db.UniqueConstraint("club_slot", name="uq_member_invites_club_slot"),
+        db.CheckConstraint("club_slot = 1", name="ck_member_invites_single_club"),
+    )
 
 
 class Event(db.Model):

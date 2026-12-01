@@ -4,17 +4,17 @@
 <section class="card login">
   <h1>Invite a member</h1>
   {% if code %}
-    <p>Share this code privately with the new member. This page shows it once.</p>
+    <p>Share this code privately with new members. Multiple members can use it.</p>
     <label for="issued-code">Invitation code</label>
     <input id="issued-code" type="text" value="{{ code }}" readonly>
-    <p><a href="{{ url_for('auth.invitations') }}">Generate another invitation</a></p>
+    <p>Expires {{ (invite.expires_at|utc).strftime('%b %d, %Y at %H:%M UTC') }}. Replacing it prevents new signups with this code.</p>
   {% else %}
-    <p>Each invitation creates one member account and expires after seven days.</p>
-    <form method="post">
-      {{ form.hidden_tag() }}
-      {{ form.submit() }}
-    </form>
+    <p>Generate a five-digit code for your club. New members can use it for seven days.</p>
   {% endif %}
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ form.submit() }}
+  </form>
   <p><a href="{{ url_for('main.dashboard') }}">Back to dashboard</a></p>
 </section>
 {% endblock %}

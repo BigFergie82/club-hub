@@ -1,17 +1,21 @@
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from hashlib import sha256
-from secrets import token_urlsafe
+from hmac import compare_digest, digest
+from secrets import token_hex
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 from flask_wtf import FlaskForm
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from wtforms import PasswordField, StringField, SubmitField
-from wtforms.validators import DataRequired, EqualTo, InputRequired, Length
+from wtforms.validators import DataRequired, EqualTo, InputRequired, Length, Regexp
 
 from .extensions import db, limiter
 from .models import MemberInvite, User
+from .timeutils import as_utc
 
 auth = Blueprint("auth", __name__)
 _dummy_hash = generate_password_hash("unused-login-timing-placeholder")
@@ -33,7 +37,7 @@ class LoginForm(FlaskForm):
 
 class RegistrationForm(FlaskForm):
     invitation = PasswordField("Invitation code", filters=[strip_text], validators=[
-        DataRequired(), Length(min=43, max=43, message="Enter the code from your team officer."),
+        DataRequired(), Regexp(r"[0-9]{5}\Z", message="Enter the five digits from your team officer."),
     ])
     name = StringField("Full name", filters=[strip_text], validators=[DataRequired(), Length(max=100)])
     username = StringField("Username", filters=[normalize_username], validators=[
@@ -47,7 +51,19 @@ class RegistrationForm(FlaskForm):
 
 
 class IssueInviteForm(FlaskForm):
-    submit = SubmitField("Generate invitation")
+    submit = SubmitField("Generate code")
+
+
+def invitation_code(seed):
+    key = current_app.secret_key
+    if isinstance(key, str):
+        key = key.encode()
+    signature = digest(key, b"clubhub-invitation:" + seed.encode(), "sha256")
+    return f"{int.from_bytes(signature, 'big') % 100_000:05d}"
+
+
+def current_invitation():
+    return db.session.scalar(db.select(MemberInvite).where(MemberInvite.club_slot == 1))
 
 
 def load_user():
@@ -76,21 +92,21 @@ def officer_required(view):
 
 @auth.route("/register", methods=["GET", "POST"])
 @limiter.limit("15 per minute", methods=["POST"])
+@limiter.limit(
+    "25 per hour", key_func=lambda: "club-invitation", methods=["POST"],
+    deduct_when=lambda response: getattr(g, "invalid_invite", False),
+)
 def register():
     if g.user is not None:
         return redirect(url_for("main.dashboard"))
 
     form = RegistrationForm()
     if form.validate_on_submit():
-        # A conditional delete claims the code even when two clients submit it together.
-        # A failed user insert rolls back the claim with the rest of the transaction.
-        invite = db.session.scalar(db.delete(MemberInvite).where(
-            MemberInvite.token_digest == sha256(form.invitation.data.encode()).hexdigest(),
-            MemberInvite.expires_at > datetime.now(timezone.utc),
-        ).returning(MemberInvite.token_digest))
-        if invite is None:
-            db.session.rollback()
-            form.invitation.errors.append("This code is invalid, expired, or already used. Ask your officer for an invitation.")
+        invite = current_invitation()
+        if not (invite and as_utc(invite.expires_at) > datetime.now(timezone.utc)
+                and compare_digest(invitation_code(invite.seed), form.invitation.data)):
+            g.invalid_invite = True
+            form.invitation.errors.append("This code is incorrect or expired. Ask your officer for the current code.")
         else:
             user = User(name=form.name.data, username=form.username.data, role="member")
             user.set_password(form.password.data)
@@ -110,15 +126,27 @@ def register():
 @officer_required
 def invitations():
     form = IssueInviteForm()
+    invite = current_invitation()
     if form.validate_on_submit():
-        code = token_urlsafe(32)
-        db.session.add(MemberInvite(
-            token_digest=sha256(code.encode()).hexdigest(),
-            expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        previous_code = invitation_code(invite.seed) if invite else None
+        seed = token_hex(32)
+        while invitation_code(seed) == previous_code:
+            seed = token_hex(32)
+        insert = pg_insert if db.engine.dialect.name == "postgresql" else sqlite_insert
+        statement = insert(MemberInvite).values(
+            seed=seed, club_slot=1, expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        )
+        db.session.execute(statement.on_conflict_do_update(
+            index_elements=[MemberInvite.club_slot],
+            set_={"token_digest": statement.excluded.token_digest, "expires_at": statement.excluded.expires_at},
         ))
         db.session.commit()
-        return render_template("invitations.html", form=form, code=code), 201, {"Cache-Control": "no-store"}
-    return render_template("invitations.html", form=form)
+        return redirect(url_for("auth.invitations"), code=303)
+    code = None
+    if invite and as_utc(invite.expires_at) > datetime.now(timezone.utc):
+        code = invitation_code(invite.seed)
+        form.submit.label.text = "Replace code"
+    return render_template("invitations.html", form=form, code=code, invite=invite), 200, {"Cache-Control": "no-store"}
 
 
 @auth.route("/login", methods=["GET", "POST"])

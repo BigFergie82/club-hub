@@ -33,8 +33,8 @@ Provisional choices for teammate review before integration:
 ## Invite-only account creation — 2026-12-01
 
 - Signed-out visitors at `/` start at `/register`, with a link to `/login` for existing users. Protected deep links continue to send signed-out visitors to sign-in.
-- Officers can issue invitations at `/officer/invitations`. Each code expires after seven days and can create one member account. Officers share codes privately. Only the code’s digest and expiration are stored.
-- Registration creates the member account and consumes the invitation in one transaction. A username conflict lets the recipient retry with the same code. The database table is accessible to the Flask connection, with Supabase client roles denied.
+- Officers manage the club’s one active five-digit invitation code at `/officer/invitations`. The code can create multiple member accounts and expires after seven days. Generating a replacement invalidates the previous code.
+- The code is derived from a random seed with the Flask secret, so officers can revisit the page without storing the digits directly. The database table remains server-only. Registration rate limits failed code checks. Existing long invitations have no active club slot. Officers generate a five-digit code after the change deploys.
 
 
 ## Event/attendance implementation choices — 2026-11-17
