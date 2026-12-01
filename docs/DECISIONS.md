@@ -40,11 +40,17 @@ These local implementation contracts are ready for teammate review:
 - POST /events/<id>/rsvp validates attending/unavailable/unsure and writes the signed-in user's response. Client-supplied identity is ignored. A PostgreSQL/SQLite ON CONFLICT upsert enforces one response per user/event.
 - POST /events/<id>/rsvp/remove removes only the signed-in user's response; repeating it is safe. GET requests do not change RSVP records.
 - GET /events/<id>/attendance is officer-only and shows counts plus names/usernames of people who responded. Nonresponders are not counted as unavailable.
-- PostgreSQL writes lock the event row before RSVP changes, editing, or event deletion. Live PostgreSQL concurrency verification remains pending; SQLite route/constraint tests passed.
+- PostgreSQL writes lock the event row before RSVP changes, editing, or event deletion. A disposable PostgreSQL test verified that simultaneous first submissions and simultaneous updates from two authenticated sessions for one member and event both succeed and leave one RSVP row.
 - Upcoming dashboard cards link to event details/RSVP controls; officers additionally see total recorded expenses.
 - No model changes were required, so this update adds no schema migration. WTForms >=3.3 is now an explicit dependency for its SelectChoice API.
 
 
 ## Hosted demo choices — 2026-11-17
 
-Use Supabase PostgreSQL in the confirmed UConn organization (separate club-hub project) and a Free Render Python web service in the confirmed Malcolm's workspace. Keep Flask login; no browser SQL/API access. Gunicorn runs one worker/four threads, startup applies Alembic migrations, and /healthz checks database connectivity. Hosted configuration requires PostgreSQL, a stable 32+ character secret, and secure session cookies. Supabase client roles have no table grants/policies; RLS protects server-only tables. New deployment files are prepared locally; remote source integration and public deployment remain pending. See DEPLOYMENT.md for the parallel foundation branch and connection-secret requirements.
+Use Supabase PostgreSQL in the UConn organization and the Free Render Python web service in Malcolm's workspace. Flask handles login, and Supabase client roles have no table grants or policies. Gunicorn runs one worker with four threads, startup applies Alembic migrations, and `/healthz` checks database connectivity. Hosted configuration requires PostgreSQL, a stable secret of at least 32 characters, and secure session cookies. Row-level security protects server-only tables. The deployment configuration is on `main`. See DEPLOYMENT.md for hosted status and connection-secret requirements.
+
+## Expense implementation choices — 2026-12-01
+
+- `/expenses` provides officer-only history, category and event filters, and decimal totals across all matching records. Officers can filter for expenses with no linked event. The dashboard links to the history and shows the total across all expenses.
+- Officers can add, edit, or delete expenses through CSRF-protected forms. Amounts must be positive, fit the existing `Numeric(12,2)` column, and contain no fractional cents. Date, category, and description are required. Event links are optional and cleared when an event is deleted.
+- Categories use trimmed free text and filters match the saved category exactly. Amounts use two decimal places without a currency symbol while the team settles the currency and category rules. The existing schema supports these choices without a migration.

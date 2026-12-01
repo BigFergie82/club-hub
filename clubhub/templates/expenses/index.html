@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Expenses | ClubHub{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Expenses</h1>
+  <a class="button" href="{{ url_for('expenses.save') }}">Record expense</a>
+</div>
+
+<form method="get" class="card expense-filters">
+  <div>{{ filters.category.label }}{{ filters.category() }}</div>
+  <div>{{ filters.event.label }}{{ filters.event() }}</div>
+  <div class="actions"><button>Apply filters</button><a href="{{ url_for('expenses.index') }}">Clear filters</a></div>
+</form>
+
+<section aria-labelledby="history-title">
+  <div class="toolbar">
+    <h2 id="history-title">Expense history</h2>
+    <p class="expense-total">{{ 'Filtered total' if filters.category.data or filters.event.data else 'Total recorded' }} <strong>{{ '{:,.2f}'.format(total) }}</strong></p>
+  </div>
+  {% if page.items %}
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-title">
+      <table class="expense-table" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Date</th><th role="columnheader" scope="col">Description</th><th role="columnheader" scope="col">Category</th><th role="columnheader" scope="col">Event</th><th role="columnheader" scope="col" class="expense-amount">Amount</th><th role="columnheader" scope="col">Actions</th></tr></thead>
+        <tbody role="rowgroup">
+          {% for expense in page.items %}
+          <tr role="row">
+            <td role="cell" class="expense-date"><time datetime="{{ expense.date.isoformat() }}">{{ expense.date.isoformat() }}</time></td>
+            <td role="cell" class="expense-description">{{ expense.description }}</td>
+            <td role="cell" class="expense-category">{{ expense.category }}</td>
+            <td role="cell" class="expense-event">{% if expense.event_id in titles %}<a href="{{ url_for('events.detail', event_id=expense.event_id) }}">{{ titles[expense.event_id] }}</a>{% else %}No linked event{% endif %}</td>
+            <td role="cell" class="expense-amount">{{ '{:,.2f}'.format(expense.amount) }}</td>
+            <td role="cell" class="expense-actions"><a href="{{ url_for('expenses.save', expense_id=expense.id) }}" aria-label="Edit expense from {{ expense.date.isoformat() }}: {{ expense.description|truncate(60) }}">Edit</a> <a class="danger-link" href="{{ url_for('expenses.delete', expense_id=expense.id) }}" aria-label="Delete expense from {{ expense.date.isoformat() }}: {{ expense.description|truncate(60) }}">Delete</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.pages > 1 %}
+    <nav class="pagination" aria-label="Expense history pages">
+      {% if page.has_prev %}<a href="{{ url_for('expenses.index', category=filters.category.data, event=filters.event.data, page=page.prev_num) }}">Previous</a>{% endif %}
+      <span>Page {{ page.page }} of {{ page.pages }}</span>
+      {% if page.has_next %}<a href="{{ url_for('expenses.index', category=filters.category.data, event=filters.event.data, page=page.next_num) }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  {% elif filters.category.data or filters.event.data %}
+    <p>No expenses match these filters.</p>
+  {% else %}
+    <p>No expenses recorded yet.</p>
+  {% endif %}
+</section>
+
+{% if page.items %}
+<div class="expense-breakdowns">
+  {% for heading, rows in [('Totals by category', by_category), ('Totals by event', by_event)] %}
+  <section class="card">
+    <h2>{{ heading }}</h2>
+    <dl>
+      {% for row in rows %}
+      <div><dt>{{ row.category if rows is sameas(by_category) else (row.title or 'No linked event') }}</dt><dd class="expense-amount">{{ '{:,.2f}'.format(row.subtotal) }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

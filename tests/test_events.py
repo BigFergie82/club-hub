@@ -1,6 +1,8 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from threading import Barrier
 
 import pytest
 
@@ -129,6 +131,32 @@ def test_removing_response_leaves_other_users_intact(client, app, event_id):
         remaining = db.session.scalar(db.select(RSVP))
         assert db.session.get(User, remaining.user_id).role == "officer"
         assert db.session.scalar(db.select(db.func.count(RSVP.id))) == 1
+
+
+def test_concurrent_postgresql_responses_update_one_row(app, event_id):
+    with app.app_context():
+        if db.engine.dialect.name != "postgresql":
+            pytest.skip("Requires PostgreSQL row locks and separate connections")
+        member_id = db.session.scalar(db.select(User.id).where(User.username == "member"))
+
+    path = f"/events/{event_id}"
+    ready = Barrier(2, timeout=15)
+
+    def submit(choice):
+        browser = app.test_client()
+        assert login(browser, "member").status_code == 302
+        token = csrf(browser, path)
+        ready.wait()
+        return browser.post(path + "/rsvp", data={"response": choice, "csrf_token": token}).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        for choices in [("attending", "unavailable"), ("unsure", "attending")]:
+            requests = [workers.submit(submit, choice) for choice in choices]
+            assert [request.result(timeout=20) for request in requests] == [302, 302]
+            with app.app_context():
+                response = db.session.execute(db.select(RSVP)).scalar_one()
+                assert (response.user_id, response.event_id) == (member_id, event_id)
+                assert response.response in choices
 
 
 def test_invalid_and_missing_csrf_responses_never_write(client, app, event_id):

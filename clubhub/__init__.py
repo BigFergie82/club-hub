@@ -61,11 +61,13 @@ def create_app(test_config=None):
     from .auth import auth, load_user
     from .views import main
     from .events import events
+    from .expenses import expenses
     from .timeutils import as_utc
 
     app.register_blueprint(auth)
     app.register_blueprint(main)
     app.register_blueprint(events)
+    app.register_blueprint(expenses)
     app.jinja_env.filters["utc"] = as_utc
     app.before_request(load_user)
 
