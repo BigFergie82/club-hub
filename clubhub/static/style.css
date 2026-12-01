@@ -1,5 +1,8 @@
 :root{font-family:system-ui,sans-serif;color:#142c2b;background:#f3f6f2;line-height:1.6}*{box-sizing:border-box}body{margin:0}header{background:#123e35;color:white;padding:1rem max(1.25rem,calc((100vw - 1000px)/2));display:flex;gap:2rem;align-items:center;justify-content:space-between}a{color:inherit}header a{text-decoration:none}.brand{font-size:1.5rem;font-weight:800}nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}nav form{margin:0}main{max-width:1000px;padding:3rem 1.25rem;margin:auto}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;letter-spacing:-.04em}.card{background:white;border:1px solid #d5e1d8;border-radius:1rem;padding:2rem;margin-top:2rem}.login{max-width:480px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:750;color:#356548}label{display:block;margin-top:1rem;font-weight:600}input{font:inherit;max-width:100%;width:100%;padding:.7rem;border:1px solid #6b8477;border-radius:.4rem}button,input[type=submit]{cursor:pointer;font:inherit;background:#18533f;color:white;border:0;border-radius:.4rem;padding:.65rem 1rem}input[type=submit]{margin-top:1.5rem}.total{font-size:3rem;font-weight:750;margin:.5rem 0}:focus-visible{outline:3px solid #ba7c05;outline-offset:3px}@media(max-width:600px){header{align-items:flex-start;flex-direction:column;gap:.7rem}main{padding-top:2rem}.card{padding:1.25rem}}
 
+.login h1{margin:0 0 .75rem}
+.login > p{margin:.6rem 0}
+
 /* Event management and attendance */
 .toolbar,.actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .toolbar{justify-content:space-between;margin-top:2rem}.toolbar h1,.toolbar h2{margin:0}

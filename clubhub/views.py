@@ -3,9 +3,9 @@ from decimal import Decimal
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from flask import Blueprint, g, render_template
+from flask import Blueprint, g, redirect, render_template, url_for
 
-from .auth import login_required, officer_required
+from .auth import officer_required
 from .extensions import db
 from .models import Event, Expense, RSVP
 
@@ -23,8 +23,10 @@ def health():
 
 
 @main.get("/")
-@login_required
 def dashboard():
+    if g.user is None:
+        return redirect(url_for("auth.register"))
+
     events = db.session.scalars(db.select(Event).where(
         Event.starts_at >= datetime.now(timezone.utc)
     ).order_by(Event.starts_at).limit(10)).all()

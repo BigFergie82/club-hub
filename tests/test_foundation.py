@@ -21,10 +21,10 @@ def sign_in(client, username="member", password="test-account-password"):
 
 
 def test_anonymous_cannot_view_team_or_officer_data(client):
-    for route in ("/", "/officer"):
+    for route, landing in (("/", "/register"), ("/officer", "/login")):
         response = client.get(route)
         assert response.status_code == 302
-        assert response.location.endswith("/login")
+        assert response.location == landing
 
 
 def test_login_logout_and_database_role(client, app):
