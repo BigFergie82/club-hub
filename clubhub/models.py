@@ -19,6 +19,12 @@ class User(db.Model):
         return check_password_hash(self.password_hash, password)
 
 
+class MemberInvite(db.Model):
+    __tablename__ = "member_invites"
+    token_digest = db.Column(db.String(64), primary_key=True)
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
+
+
 class Event(db.Model):
     __tablename__ = "events"
     id = db.Column(db.Integer, primary_key=True)

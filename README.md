@@ -13,7 +13,7 @@ The foundation, event management, and attendance workflows are on `main` and dep
 - **Events:** officers create, edit, and delete practices, tournaments, and meetings; members browse upcoming events and details.
 - **Attendance:** signed-in members set or change attending, unavailable, or unsure; officers view totals and participants.
 - **Expenses:** officers create, edit, delete, and filter expenses; review totals by category or event.
-- **Access:** prepared demonstration accounts, session login, password hashing, server-enforced member/officer roles, and CSRF protection.
+- **Access:** invite-only member account creation, prepared demonstration accounts, session login, password hashing, server-enforced member/officer roles, and CSRF protection.
 
 Payment processing, university integrations, and automatic travel booking are outside scope. Announcements, CSV export, equipment inventory, and multiple teams are stretch goals after the MVP passes verification.
 
@@ -67,7 +67,9 @@ flask --app clubhub create-demo-user --username member --name "Team Member" --ro
 flask --app clubhub run
 ```
 
-Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts are not overwritten. Open the local URL printed by Flask and sign in. There is no public registration.
+Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts retain their original passwords. Open the local URL printed by Flask. The first screen offers invite-only account creation and a sign-in link for existing accounts.
+
+To invite someone, sign in as an officer and select **Invite a member** from the dashboard. Generate a code and share it privately. The recipient pastes the code into **Create account**, chooses a username and password, and signs in. A code expires after seven days and can create one member account.
 
 ```sh
 python -m pytest -q

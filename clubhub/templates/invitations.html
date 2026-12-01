@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Invite a member | ClubHub{% endblock %}
+{% block content %}
+<section class="card login">
+  <h1>Invite a member</h1>
+  {% if code %}
+    <p>Share this code privately with the new member. This page shows it once.</p>
+    <label for="issued-code">Invitation code</label>
+    <input id="issued-code" type="text" value="{{ code }}" readonly>
+    <p><a href="{{ url_for('auth.invitations') }}">Generate another invitation</a></p>
+  {% else %}
+    <p>Each invitation creates one member account and expires after seven days.</p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ form.submit() }}
+    </form>
+  {% endif %}
+  <p><a href="{{ url_for('main.dashboard') }}">Back to dashboard</a></p>
+</section>
+{% endblock %}
