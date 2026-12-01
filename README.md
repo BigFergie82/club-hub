@@ -6,7 +6,7 @@ ClubHub helps student athletes and team officers coordinate events, attendance, 
 
 ## Project status
 
-The foundation, event management, and attendance workflows are on `main`. The expense feature branch adds officer expense recording, editing, deletion, filtering, and totals. Team review and hosted verification remain pending.
+The foundation, event management, and attendance workflows are on `main` and deployed to [ClubHub](https://club-hub-csjc.onrender.com). The [expense pull request](https://github.com/BigFergie82/club-hub/pull/2) adds officer expense recording, editing, deletion, filtering, and totals. It awaits teammate review and final hosted verification.
 
 ## MVP
 

@@ -12,7 +12,7 @@ The hosted database already has users, events, rsvps, expenses, and alembic_vers
 
 ## Integration status
 
-The Flask foundation, event and attendance workflows, and `render.yaml` are on `main` through PR #1 (merge commit `4581075`). The existing Free Render service tracks `main`. Its build succeeded and startup failed before going live. On December 1, 2026, the Environment page was empty before configuration, and Supabase reported revision `c8e21f3a9012` and neither demo account. The expense branch is pending teammate review and hosted verification.
+The Flask foundation, event and attendance workflows, and `render.yaml` are on `main` through PR #1 (merge commit `4581075`). That commit went live on the existing Free Render service on December 1, 2026. The [expense pull request](https://github.com/BigFergie82/club-hub/pull/2) is pending teammate review and hosted verification.
 
 The separate `feature/flask-foundation` branch has a different email-login schema. Use migrations from the username-login implementation on `main` for this deployed database.
 
@@ -55,7 +55,9 @@ Login throttling allows 10 POST attempts per normalized username per minute. For
 - SQLite migration upgrade and schema-drift check passed. Gunicorn configuration/app import check passed.
 - On December 1, 2026, all 56 tests passed on a disposable local PostgreSQL 17.12 database. The suite covered concurrent RSVP writes, officer permissions, decimal expense totals and filters, and event deletion. A separate clean PostgreSQL database migrated to `c8e21f3a9012`, with row-level security enabled on all five application tables and no Alembic schema drift.
 - A local Edge smoke test at desktop and mobile widths verified officer event creation, member RSVP, officer linked expense entry, member access restrictions, category filtering, and persistence after a fresh login and local service restart. This smoke test used a disposable SQLite file.
-- Hosted HTTP and restart checks remain pending the private environment configuration and reviewed expense deployment.
+- The hosted baseline returned HTTP 200 for `/healthz` and `/login`. A read-only Supabase query confirmed Alembic revision `c8e21f3a9012` and both demo accounts with their expected roles.
+- After bootstrap was disabled and both initial password variables were removed, Render redeployed `4581075`. The public health and login endpoints both returned HTTP 200 again.
+- The final hosted event, RSVP, and linked-expense workflow and persistence checks remain pending the reviewed expense deployment.
 
 Official references:
 - https://supabase.com/docs/guides/database/connecting-to-postgres
