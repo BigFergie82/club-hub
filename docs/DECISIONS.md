@@ -30,6 +30,13 @@ Provisional choices for teammate review before integration:
 - SQLite may be used explicitly for local preview/fast tests; PostgreSQL remains the application database target.
 
 
+## Invite-only account creation — 2026-12-01
+
+- Signed-out visitors at `/` start at `/register`, with a link to `/login` for existing users. Protected deep links continue to send signed-out visitors to sign-in.
+- Officers can issue invitations at `/officer/invitations`. Each code expires after seven days and can create one member account. Officers share codes privately. Only the code’s digest and expiration are stored.
+- Registration creates the member account and consumes the invitation in one transaction. A username conflict lets the recipient retry with the same code. The database table is accessible to the Flask connection, with Supabase client roles denied.
+
+
 ## Event/attendance implementation choices — 2026-11-17
 
 These local implementation contracts are ready for teammate review:
@@ -48,9 +55,3 @@ These local implementation contracts are ready for teammate review:
 ## Hosted demo choices — 2026-11-17
 
 Use Supabase PostgreSQL in the confirmed UConn organization (separate club-hub project) and a Free Render Python web service in the confirmed Malcolm's workspace. Keep Flask login; no browser SQL/API access. Gunicorn runs one worker/four threads, startup applies Alembic migrations, and /healthz checks database connectivity. Hosted configuration requires PostgreSQL, a stable 32+ character secret, and secure session cookies. Supabase client roles have no table grants/policies; RLS protects server-only tables. New deployment files are prepared locally; remote source integration and public deployment remain pending. See DEPLOYMENT.md for the parallel foundation branch and connection-secret requirements.
-
-## Invite-only account creation — 2026-12-01
-
-- Signed-out visitors at `/` start at `/register`, with a link to `/login` for existing users. Protected deep links continue to send signed-out visitors to sign-in.
-- Officers can issue invitations at `/officer/invitations`. Each code expires after seven days and can create one member account. Officers share codes privately. Only the code’s digest and expiration are stored.
-- Registration creates the member account and consumes the invitation in one transaction. A username conflict lets the recipient retry with the same code. The database table is accessible to the Flask connection, with Supabase client roles denied.
