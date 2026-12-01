@@ -8,6 +8,7 @@ import pytest
 
 from clubhub.extensions import db
 from clubhub.models import Event, Expense, RSVP, User
+from clubhub.timeutils import as_est, as_utc
 
 
 def csrf(client, path):
@@ -30,7 +31,8 @@ def event_id(app):
 
 
 def event_data(**changes):
-    data = {"title": "Tournament", "starts_at": "2027-01-15T18:00", "location": "Sports hall", "description": "Meet at the entrance."}
+    data = {"title": "Tournament", "start_date": "2027-01-15", "start_time": "1:00 PM",
+            "location": "Sports hall", "description": "Meet at the entrance."}
     data.update(changes)
     return data
 
@@ -59,8 +61,9 @@ def test_officer_event_workflow_and_read_only_delete_confirmation(client, app):
 
 
 @pytest.mark.parametrize("changes", [
-    {"title": "   "}, {"title": "x" * 151}, {"starts_at": "not-a-date"},
-    {"starts_at": "2027-02-30T18:00"}, {"location": " "}, {"description": ""},
+    {"title": "   "}, {"title": "x" * 151}, {"start_date": "not-a-date"},
+    {"start_date": "2027-02-30"}, {"start_time": " "}, {"start_time": "19:00"},
+    {"start_time": "13:00 PM"}, {"start_time": "7:60 PM"}, {"location": " "}, {"description": ""},
 ])
 def test_invalid_event_not_saved(client, app, changes):
     login(client, "officer")
@@ -225,12 +228,33 @@ def test_event_create_requires_csrf(client, app):
         assert db.session.scalar(db.select(db.func.count(Event.id))) == 0
 
 
-def test_display_normalizes_aware_and_naive_dates_to_utc(app):
-    from clubhub.timeutils import as_utc
-    eastern = timezone(timedelta(hours=-5))
-    aware = datetime(2027, 1, 15, 13, 0, tzinfo=eastern)
-    assert as_utc(aware).hour == 18
-    assert as_utc(datetime(2027, 1, 15, 18, 0)).hour == 18
+def test_typed_est_time_round_trips_through_utc_storage(client, app):
+    login(client, "officer")
+    form = client.get("/events/new")
+    assert re.search(r'<input[^>]+name="start_time"[^>]+type="text"', form.text)
+    result = client.post("/events/new", data={
+        **event_data(start_date="2027-07-20", start_time=" 9:30 pm "), "csrf_token": csrf(client, "/events/new"),
+    })
+    assert result.status_code == 302
+    path = result.location
+    detail = client.get(path)
+    assert "Jul 20, 2027 at 9:30 PM EST" in detail.text
+    assert 'datetime="2027-07-20T21:30:00-05:00"' in detail.text
+    edit_form = client.get(f"{path}/edit")
+    assert 'value="2027-07-20"' in edit_form.text
+    assert 'value="9:30 PM"' in edit_form.text
+    updated = client.post(f"{path}/edit", data={
+        **event_data(start_date="2027-07-20", start_time="9:30 PM"), "csrf_token": csrf(client, f"{path}/edit"),
+    })
+    assert updated.status_code == 302
     with app.app_context():
-        template = app.jinja_env.from_string("{{ (value|utc).strftime('%H:%M') }} UTC")
-        assert template.render(value=aware) == "18:00 UTC"
+        event = db.session.get(Event, int(path.rsplit("/", 1)[-1]))
+        assert as_utc(event.starts_at) == datetime(2027, 7, 21, 2, 30, tzinfo=timezone.utc)
+
+
+def test_est_normalizes_existing_aware_and_naive_timestamps():
+    utc_start = datetime(2027, 7, 21, 2, 30)
+    assert as_est(utc_start) == as_est(utc_start.replace(tzinfo=timezone.utc))
+    local_start = as_est(utc_start)
+    assert local_start.date() == date(2027, 7, 20)
+    assert local_start.strftime("%H:%M %Z") == "21:30 EST"

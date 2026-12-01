@@ -3,7 +3,8 @@
 {% block content %}
 <a href="{{ url_for('events.index') }}">← All events</a>
 <p class="eyebrow">Team event</p><h1>{{ event.title }}</h1>
-<p>{{ (event.starts_at|utc).strftime('%A, %b %d, %Y at %H:%M') }} UTC · {{ event.location }}</p>
+{% set start = event.starts_at|est %}
+<p><time datetime="{{ start.isoformat() }}">{{ start.strftime('%A, %b %d, %Y') }} at {{ start.strftime('%I:%M %p EST').lstrip('0') }}</time> · {{ event.location }}</p>
 {% if g.user.role == 'officer' %}<div class="actions"><a class="button" href="{{ url_for('events.edit', event_id=event.id) }}">Edit event</a><a href="{{ url_for('events.attendance', event_id=event.id) }}">View attendance</a><a class="danger-link" href="{{ url_for('events.delete', event_id=event.id) }}">Delete event</a></div>{% endif %}
 <div class="detail-grid"><section class="card"><h2>About this event</h2><p class="description">{{ event.description }}</p></section>
 <section class="card"><h2>Your attendance</h2><p>Current response: <strong>{{ own.response|capitalize if own else 'Not responded' }}</strong></p>

@@ -22,7 +22,7 @@ Provisional choices for teammate review before integration:
 
 - Python 3.12+, Flask application factory (`clubhub.create_app`), Flask-Migrate/Alembic, SQLAlchemy model definitions in `clubhub/models.py`.
 - User has name, normalized lowercase unique username, password hash, and member/officer role. Accounts are created by a local CLI command with a private password prompt.
-- Event has title, timezone-aware `starts_at`, location, description. Store instants in UTC and display UTC explicitly until the team agrees on local-time form inputs.
+- Event has title, timezone-aware `starts_at`, location, description. Store instants in UTC and show them in EST (UTC−5 year-round).
 - RSVP has user_id, event_id, and response; a named unique constraint prevents duplicate user/event pairs. Foreign keys cascade RSVP deletion.
 - Expense has Numeric(12,2) amount, free-text category, calendar date, description, and nullable event_id with ON DELETE SET NULL. Currency and allowed categories remain open; officer summary shows no currency symbol.
 - Routes currently implemented: GET/POST /login, POST /logout, GET / (signed-in dashboard), GET /officer (officer-only stored expense total). Event, RSVP, and expense form/route contracts remain to be agreed.
@@ -42,7 +42,7 @@ Provisional choices for teammate review before integration:
 These local implementation contracts are ready for teammate review:
 
 - GET /events lists paginated upcoming events (20/page); ?period=past lists previous events. GET /events/<id> shows event details and only the current user's response.
-- GET/POST /events/new and /events/<id>/edit require officer role. Required title/location/description fields are trimmed and length-limited. Date/time input is UTC; database instants and displayed times normalize to UTC.
+- GET/POST /events/new and /events/<id>/edit require officer role. Required title/location/description fields are trimmed and length-limited. Officers choose an EST date and type a time with AM or PM. The app converts it to UTC for storage and displays the date and time in EST.
 - GET /events/<id>/delete displays confirmation; POST with a valid CSRF token deletes. Linked expenses survive with event_id cleared, and event RSVPs cascade away.
 - POST /events/<id>/rsvp validates attending/unavailable/unsure and writes the signed-in user's response. Client-supplied identity is ignored. A PostgreSQL/SQLite ON CONFLICT upsert enforces one response per user/event.
 - POST /events/<id>/rsvp/remove removes only the signed-in user's response; repeating it is safe. GET requests do not change RSVP records.

@@ -3,7 +3,7 @@
 {% block title %}Events | ClubHub{% endblock %}
 {% block content %}
 <p class="eyebrow">Team schedule</p><div class="toolbar"><h1>Events</h1>{% if g.user.role == 'officer' %}<a class="button" href="{{ url_for('events.create') }}">Create event</a>{% endif %}</div>
-<p>Practices, tournaments, and meetings. All times are shown in UTC.</p>
+<p>Practices, tournaments, and meetings. All times are shown in EST.</p>
 <nav class="tabs" aria-label="Event period"><a {% if period == 'upcoming' %}aria-current="page"{% endif %} href="{{ url_for('events.index') }}">Upcoming</a><a {% if period == 'past' %}aria-current="page"{% endif %} href="{{ url_for('events.index', period='past') }}">Past</a></nav>
 {% if page.items %}{{ event_cards(page.items, own) }}{% else %}<section class="card"><h2>No {{ period }} events</h2><p>{% if period == 'upcoming' %}The next team activity will appear here when it is scheduled.{% else %}Your completed activities will appear here.{% endif %}</p></section>{% endif %}
 <nav class="actions pagination" aria-label="Event pages">{% if page.has_prev %}<a href="{{ url_for('events.index', period=period, page=page.prev_num) }}">← Previous</a>{% endif %}{% if page.pages > 1 %}<span>Page {{ page.page }} of {{ page.pages }}</span>{% endif %}{% if page.has_next %}<a href="{{ url_for('events.index', period=period, page=page.next_num) }}">Next →</a>{% endif %}</nav>
