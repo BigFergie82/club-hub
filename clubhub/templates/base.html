@@ -2,12 +2,19 @@
 {% macro nav_link(endpoint, label, symbol, active) -%}
 <a href="{{ url_for(endpoint) }}" class="nav-link" {% if active %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
 {%- endmacro %}
+{% macro theme_control(id) -%}
+<div class="theme-control" data-theme-control hidden>
+  <label for="{{ id }}">Appearance</label>
+  <select id="{{ id }}" data-theme-select aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</div>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ClubHub{% endblock %}</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -42,6 +49,7 @@
       {% endif %}
     </nav>
     <div class="sidebar-footer">
+      {{ theme_control('workspace-appearance') }}
       {{ nav_link('account.settings', 'Account settings', 'settings', request.blueprint == 'account') }}
       <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link signout-button" type="submit">{{ icon('log-out') }}<span>Sign out</span></button></form>
       <div class="signed-in-user"><span>{{ g.user.name }}</span><small>@{{ g.user.username }}</small></div>
@@ -55,6 +63,7 @@
   </aside>
   {% endif %}
   <main id="main-content" tabindex="-1">
+    {% if not g.user %}<div class="auth-themebar">{{ theme_control('public-appearance') }}</div>{% endif %}
     {% if g.user and g.club %}<div class="mobile-club-context"><span>{{ g.club.name }}</span><span class="badge">{{ g.membership.role|capitalize }}</span></div>{% endif %}
     {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice notice-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{% if category == 'success' %}{{ icon('check') }}{% endif %}<p>{{ message }}</p></div>{% endfor %}
     {% block content %}{% endblock %}
