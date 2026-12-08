@@ -3,8 +3,12 @@
 {% block content %}
 <section class="card login">
   <h1>Invite a member</h1>
+  <p>Invite people to {{ g.club.name }}. They can sign in with an existing account or create one first.</p>
   {% if code %}
-    <p>Share this code privately with new members. Multiple members can use it.</p>
+    <p>Share both the join link and code privately. Multiple members can use them.</p>
+    <label for="join-link">Join link</label>
+    <input id="join-link" type="url" value="{{ url_for('clubs.join', club_id=g.club.id, _external=True) }}" readonly>
+    <p><a href="{{ url_for('clubs.join', club_id=g.club.id) }}">Open join page</a></p>
     <label for="issued-code">Invitation code</label>
     <input id="issued-code" type="text" value="{{ code }}" readonly>
     {% set expiry = invite.expires_at|est %}

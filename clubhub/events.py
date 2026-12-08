@@ -2,7 +2,6 @@
 from datetime import datetime, timezone
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
-from flask_wtf import FlaskForm
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
@@ -10,9 +9,10 @@ from wtforms import DateField, SelectField, StringField, SubmitField, TextAreaFi
 from wtforms.fields.choices import SelectChoice
 from wtforms.validators import DataRequired, Length, ValidationError
 
-from .auth import login_required, officer_required
+from .auth import club_required, officer_required
 from .extensions import db
-from .models import Event, RSVP, User
+from .forms import ClubScopedForm
+from .models import Event, Membership, RSVP, User
 from .timeutils import EST, as_est
 
 events = Blueprint("events", __name__, url_prefix="/events")
@@ -23,7 +23,7 @@ def strip(value):
     return value.strip() if isinstance(value, str) else value
 
 
-class EventForm(FlaskForm):
+class EventForm(ClubScopedForm):
     title = StringField("Event title", filters=[strip], validators=[DataRequired(), Length(max=150)])
     start_date = DateField("Date (EST)", validators=[DataRequired()])
     start_time = StringField("Time (EST)", filters=[strip], validators=[DataRequired(), Length(max=20)])
@@ -43,17 +43,17 @@ class EventForm(FlaskForm):
                 raise ValidationError("Choose an earlier date or time.") from None
 
 
-class RSVPForm(FlaskForm):
+class RSVPForm(ClubScopedForm):
     response = SelectField("Your response", choices=[SelectChoice(value, label) for value, label in RESPONSES], validators=[DataRequired()])
     submit = SubmitField("Save response")
 
 
-class ConfirmForm(FlaskForm):
+class ConfirmForm(ClubScopedForm):
     submit = SubmitField("Confirm deletion")
 
 
 def find_event(event_id, lock=False):
-    query = db.select(Event).where(Event.id == event_id)
+    query = db.select(Event).where(Event.id == event_id, Event.club_id == g.club.id)
     if lock:
         # PostgreSQL serializes RSVP writes and event deletion on the parent row.
         query = query.with_for_update()
@@ -64,13 +64,13 @@ def find_event(event_id, lock=False):
 
 
 @events.get("")
-@login_required
+@club_required
 def index():
     period = request.args.get("period", "upcoming")
     if period not in {"upcoming", "past"}:
         abort(400)
     now = datetime.now(timezone.utc)
-    query = db.select(Event)
+    query = db.select(Event).where(Event.club_id == g.club.id)
     query = query.where(Event.starts_at >= now) if period == "upcoming" else query.where(Event.starts_at < now)
     query = query.order_by(Event.starts_at, Event.id) if period == "upcoming" else query.order_by(Event.starts_at.desc(), Event.id.desc())
     page = db.paginate(query, per_page=20, max_per_page=20)
@@ -85,7 +85,7 @@ def index():
 def create():
     form = EventForm()
     if form.validate_on_submit():
-        event = Event(title=form.title.data, starts_at=form.starts_at,
+        event = Event(club_id=g.club.id, title=form.title.data, starts_at=form.starts_at,
                       location=form.location.data, description=form.description.data)
         db.session.add(event)
         db.session.commit()
@@ -95,7 +95,7 @@ def create():
 
 
 @events.get("/<int:event_id>")
-@login_required
+@club_required
 def detail(event_id):
     event = find_event(event_id)
     own = db.session.scalar(db.select(RSVP).where(RSVP.event_id == event_id, RSVP.user_id == g.user.id))
@@ -137,7 +137,7 @@ def delete(event_id):
 
 
 @events.post("/<int:event_id>/rsvp")
-@login_required
+@club_required
 def save_rsvp(event_id):
     event = find_event(event_id, lock=True)
     form = RSVPForm()
@@ -160,7 +160,7 @@ def save_rsvp(event_id):
 
 
 @events.post("/<int:event_id>/rsvp/remove")
-@login_required
+@club_required
 def remove_rsvp(event_id):
     find_event(event_id, lock=True)
     form = ConfirmForm()
@@ -178,6 +178,7 @@ def attendance(event_id):
     event = find_event(event_id)
     rows = db.session.execute(db.select(User.name, User.username, RSVP.response).join(
         RSVP, RSVP.user_id == User.id
-    ).where(RSVP.event_id == event_id).order_by(User.name, User.username)).all()
+    ).join(Membership, db.and_(Membership.user_id == User.id, Membership.club_id == g.club.id,
+                              Membership.active.is_(True))).where(RSVP.event_id == event_id).order_by(User.name, User.username)).all()
     counts = {value: sum(row.response == value for row in rows) for value, _ in RESPONSES}
     return render_template("events/attendance.html", event=event, rows=rows, counts=counts, responses=RESPONSES)

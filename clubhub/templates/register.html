@@ -3,18 +3,14 @@
 {% block content %}
 <section class="card login">
   <h1>Create account</h1>
-  <p>Join with the five-digit code from your team officer.</p>
-  <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>.</p>
+  <p>Create one account to join multiple clubs or start your own.</p>
+  <p>Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Sign in</a>.</p>
   <form method="post">
     {{ form.hidden_tag() }}
-    {% for field, autocomplete in [(form.invitation, 'off'), (form.name, 'name'), (form.username, 'username'), (form.password, 'new-password'), (form.confirm_password, 'new-password')] %}
+    {% for field, autocomplete in [(form.name, 'name'), (form.username, 'username'), (form.password, 'new-password'), (form.confirm_password, 'new-password')] %}
       {{ field.label }}
       {% set attributes = dict(autocomplete=autocomplete, aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-help') %}
-      {% if field is sameas(form.invitation) %}
-        {{ field(inputmode='numeric', pattern='[0-9]{5}', maxlength=5, **attributes) }}
-      {% else %}
-        {{ field(**attributes) }}
-      {% endif %}
+      {{ field(**attributes) }}
       <div id="{{ field.id }}-help">
         {% if field is sameas(form.password) %}<small class="hint">Use at least 12 characters.</small>{% endif %}
         {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}

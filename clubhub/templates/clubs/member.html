@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% block title %}Manage membership | ClubHub{% endblock %}
+{% block content %}
+<a href="{{ url_for('clubs.roster') }}">Back to roster</a><section class="card club-form"><h1>Manage {{ member.name }}</h1><p>@{{ member.username }} · {{ g.club.name }}</p>
+<p>Officers can manage this club’s events, expenses, invitations, and roster. Inactive members cannot access this club. Their other club memberships and account remain available.</p>
+<form method="post">{{ form.hidden_tag() }}{{ field(form.role) }}{{ field(form.status) }}{{ form.submit() }}</form></section>
+{% endblock %}

@@ -2,7 +2,7 @@
 {% from 'events/_cards.html' import event_cards %}
 {% block title %}Events | ClubHub{% endblock %}
 {% block content %}
-<p class="eyebrow">Team schedule</p><div class="toolbar"><h1>Events</h1>{% if g.user.role == 'officer' %}<a class="button" href="{{ url_for('events.create') }}">Create event</a>{% endif %}</div>
+<p class="eyebrow">Team schedule</p><div class="toolbar"><h1>Events</h1>{% if g.membership.role == 'officer' %}<a class="button" href="{{ url_for('events.create') }}">Create event</a>{% endif %}</div>
 <p>Practices, tournaments, and meetings. All times are shown in EST.</p>
 <nav class="tabs" aria-label="Event period"><a {% if period == 'upcoming' %}aria-current="page"{% endif %} href="{{ url_for('events.index') }}">Upcoming</a><a {% if period == 'past' %}aria-current="page"{% endif %} href="{{ url_for('events.index', period='past') }}">Past</a></nav>
 {% if page.items %}{{ event_cards(page.items, own) }}{% else %}<section class="card"><h2>No {{ period }} events</h2><p>{% if period == 'upcoming' %}The next team activity will appear here when it is scheduled.{% else %}Your completed activities will appear here.{% endif %}</p></section>{% endif %}

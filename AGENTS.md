@@ -4,7 +4,7 @@ Read README.md, docs/proposal.txt, and relevant backlog and decision records bef
 
 ## Product boundaries
 
-Build the single-team MVP: events, attendance, expenses, and member/officer access. Defer stretch goals until core workflows pass. Follow the proposed Flask/Jinja/PostgreSQL stack unless the team records an approved change.
+Build club-scoped events, attendance, expenses, rosters, and member/officer access. The December 7, 2026 user request expands the original single-team MVP to multiple clubs and immediate guided club creation; see docs/MULTI_CLUB.md. Follow the proposed Flask/Jinja/PostgreSQL stack unless the team records an approved change.
 
 ## Implementation rules
 
@@ -14,7 +14,7 @@ Build the single-team MVP: events, attendance, expenses, and member/officer acce
 - Enforce one RSVP per user/event with a database constraint and use transactions.
 - Deleting an event removes its RSVPs and preserves expenses with the event association cleared.
 - Validate required fields and monetary amounts. Use exact decimal money values rather than floating point.
-- Use PostgreSQL-compatible migrations and keep secrets outside version control. No public registration in the MVP.
+- Use PostgreSQL-compatible migrations and keep secrets outside version control. Account registration is self-service; joining an existing club requires a club-specific invitation. Roles and active status belong to memberships, not global accounts.
 
 ## Collaboration and verification
 

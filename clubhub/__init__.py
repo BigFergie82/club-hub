@@ -62,12 +62,16 @@ def create_app(test_config=None):
     from .views import main
     from .events import events
     from .expenses import expenses
+    from .clubs import clubs
+    from .account import account
     from .timeutils import as_est
 
     app.register_blueprint(auth)
     app.register_blueprint(main)
     app.register_blueprint(events)
     app.register_blueprint(expenses)
+    app.register_blueprint(clubs)
+    app.register_blueprint(account)
     app.jinja_env.filters["est"] = as_est
     app.before_request(load_user)
 
@@ -102,9 +106,16 @@ def create_app(test_config=None):
             raise click.ClickException("Use a password with at least 12 characters.")
         if db.session.scalar(db.select(models.User).where(models.User.username == username)):
             raise click.ClickException("That username already exists; no account changed.")
-        user = models.User(username=username, name=name, role=role)
+        user = models.User(username=username, name=name)
         user.set_password(password)
         db.session.add(user)
+        db.session.flush()
+        club = db.session.scalar(db.select(models.Club).order_by(models.Club.id))
+        if club is None:
+            club = models.Club(name="Original club")
+            db.session.add(club)
+            db.session.flush()
+        db.session.add(models.Membership(club_id=club.id, user_id=user.id, role=role))
         db.session.commit()
         click.echo(f"Created {role} account: {username}")
 
@@ -121,10 +132,19 @@ def create_app(test_config=None):
             password = os.getenv(f"INITIAL_{role.upper()}_PASSWORD", "")
             if len(password) < 16 or password == "preview-only-account":
                 raise click.ClickException(f"Set a unique 16+ character INITIAL_{role.upper()}_PASSWORD before first deploy.")
-            user = models.User(username=username, name=f"Team {role.title()}", role=role)
+            user = models.User(username=username, name=f"Team {role.title()}")
             user.set_password(password)
-            pending.append(user)
-        db.session.add_all(pending)
+            pending.append((user, role))
+        db.session.add_all([user for user, _ in pending])
+        if pending:
+            db.session.flush()
+            club = db.session.scalar(db.select(models.Club).order_by(models.Club.id))
+            if club is None:
+                club = models.Club(name="Original club")
+                db.session.add(club)
+                db.session.flush()
+            for user, role in pending:
+                db.session.add(models.Membership(club_id=club.id, user_id=user.id, role=role))
         db.session.commit()
         click.echo(f"Prepared {len(pending)} new demonstration accounts; existing accounts unchanged.")
 

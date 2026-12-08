@@ -1,6 +1,6 @@
 # Shared interface decisions
 
-Status: open questions; no application contracts have been finalized.
+Status: dated decisions below record implemented contracts. The latest multi-club decision supersedes the original single-team and invite-only-account assumptions.
 
 Before parallel feature work, agree on:
 
@@ -61,3 +61,10 @@ Use Supabase PostgreSQL in the UConn organization and the Free Render Python web
 - `/expenses` provides officer-only history, category and event filters, and decimal totals across all matching records. Officers can filter for expenses with no linked event. The dashboard links to the history and shows the total across all expenses.
 - Officers can add, edit, or delete expenses through CSRF-protected forms. Amounts must be positive, fit the existing `Numeric(12,2)` column, and contain no fractional cents. Date, category, and description are required. Event links are optional and cleared when an event is deleted.
 - Categories use trimmed free text and filters match the saved category exactly. Amounts use two decimal places without a currency symbol while the team settles the currency and category rules. The existing schema supports these choices without a migration.
+
+
+## Multi-club membership and account management — 2026-12-07
+
+User-requested expansion: one account may belong to multiple clubs; club creation is immediate and the creator becomes its first officer. See [MULTI_CLUB.md](MULTI_CLUB.md) for the shared model, route, permission, migration and verification contract. Clubs retain independent invitations, rosters, events and expenses. Membership deactivation affects only that club. Account password changes and recovery are controlled by the account holder and revoke other sessions.
+
+Club context is selected by POST and revalidated from the database on every request. Club writes lock their club row before authorization to serialize officer changes and prevent removing the last active officer concurrently. Hidden form context detects stale forms after a switch in another tab. Names and descriptions are escaped by Jinja. Public account registration does not confer access to any existing club.
