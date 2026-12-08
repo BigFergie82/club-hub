@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% from '_icons.html' import icon %}
+{% block title %}Create charge | ClubHub{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dues.index') }}">{{ icon('chevron-left') }}Club dues</a>
+<div class="page-header"><div><h1>Create a dues charge</h1><p>Each selected member will owe the amount below.</p></div></div>
+<form method="post" class="card form-card">{{ form.hidden_tag() }}{{ field(form.title, placeholder='e.g. Spring semester dues') }}<div class="form-grid">{{ field(form.amount, step='0.01', min='0.01', inputmode='decimal') }}{{ field(form.currency) }}{{ field(form.due_date) }}{{ field(form.member, hint='All active members includes officers. Later joiners are not charged automatically.') }}</div>{{ field(form.description) }}<p class="hint">Charges are fixed once created. To correct a charge, cancel it and create a replacement. Payment records stay in the ledger.</p><div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('dues.index') }}">Cancel</a></div></form>
+{% endblock %}

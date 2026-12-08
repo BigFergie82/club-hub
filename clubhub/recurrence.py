@@ -1,6 +1,6 @@
 """Bounded, concrete recurring dates; no background scheduler is required."""
 from calendar import monthrange
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 FREQUENCIES = [("none", "Does not repeat"), ("daily", "Daily"), ("weekly", "Weekly"),
                ("biweekly", "Every two weeks"), ("monthly", "Monthly")]
@@ -27,7 +27,10 @@ def recurring_dates(start, frequency, end):
             break
         if value.date() > end:
             break
-        dates.append(value)
+        try:
+            dates.append(value.astimezone(timezone.utc))
+        except OverflowError:
+            raise ValueError("Choose an earlier end date or time.") from None
     if len(dates) > MAX_OCCURRENCES:
         raise ValueError("A series can contain at most 104 dates. Choose an earlier end date.")
     if len(dates) < 2:

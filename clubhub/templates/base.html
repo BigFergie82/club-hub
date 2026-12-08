@@ -45,6 +45,7 @@
       {{ nav_link('main.dashboard', 'Dashboard', 'layout-dashboard', request.endpoint == 'main.dashboard') }}
       {{ nav_link('events.index', 'Events', 'calendar-days', request.blueprint == 'events') }}
       {{ nav_link('clubs.roster', 'Roster', 'users', request.endpoint in ['clubs.roster', 'clubs.member', 'clubs.settings', 'auth.invitations']) }}
+      {{ nav_link('dues.index', 'Dues', 'wallet', request.blueprint == 'dues') }}
       {% if g.membership.role == 'officer' %}{{ nav_link('expenses.index', 'Expenses', 'wallet', request.blueprint == 'expenses') }}{% endif %}
       {% endif %}
     </nav>

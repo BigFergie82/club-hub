@@ -77,14 +77,14 @@ def load_user():
     if g.user and isinstance(club_id, int):
         # Serialize club writes with membership changes, then re-read authorization.
         query = db.select(Club).where(Club.id == club_id)
-        if request.method == "POST" and (request.blueprint in {"events", "expenses"}
+        if request.method == "POST" and (request.blueprint in {"events", "expenses", "dues"}
                 or request.endpoint in {"clubs.member", "clubs.settings", "auth.invitations"}):
             query = query.with_for_update()
         club = db.session.scalar(query)
         membership = db.session.get(Membership, (club_id, g.user.id)) if club else None
         if membership and membership.active:
             g.club, g.membership = club, membership
-    club_write = request.blueprint in {"events", "expenses"} or request.endpoint in {
+    club_write = request.blueprint in {"events", "expenses", "dues"} or request.endpoint in {
         "clubs.member", "clubs.settings", "auth.invitations"}
     rendered_club = request.form.get("club_context") if request.method == "POST" and club_write else None
     if rendered_club is not None and (g.club is None or rendered_club != str(g.club.id)):

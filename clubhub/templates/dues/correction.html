@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% block title %}{{ 'Correct payment' if payment else 'Cancel charge' }} | ClubHub{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ 'Void this payment entry?' if payment else 'Cancel this charge?' }}</h1><p>{{ charge.title }}{% if payment %} · {{ member.name }}{% endif %}</p></div></div>
+<form method="post" class="card form-card">{{ form.hidden_tag() }}{% if payment %}<p>This removes {{ charge.currency }} {{ '{:,.2f}'.format(payment.amount) }} from received payments and restores that amount to the member’s balance. The original entry and your reason remain visible in history.</p><p class="hint">This corrects the ledger; it does not issue a refund.</p>{% else %}<p>This cancels the charge for <strong>every member assigned to it</strong>. History is retained. Charges with recorded payments cannot be canceled until those entries are corrected.</p>{% endif %}{{ field(form.reason) }}<div class="form-actions"><button class="danger">{{ 'Void payment entry' if payment else 'Cancel charge for all members' }}</button><a class="button secondary" href="{{ url_for('dues.detail', assessment_id=assessment.id) if payment else url_for('dues.index', charge=charge.id) }}">Keep {{ 'payment' if payment else 'charge' }}</a></div></form>
+{% endblock %}

@@ -183,7 +183,7 @@ def edit(event_id):
         targets = following_events(event) if form.scope.data == "following" else [event]
         series = db.session.get(EventSeries, event.series_id) if event.series_id else None
         try:
-            starts = [occurrence(as_est(form.starts_at), series.frequency, target.series_position - event.series_position)
+            starts = [occurrence(as_est(form.starts_at), series.frequency, target.series_position - event.series_position).astimezone(timezone.utc)
                       for target in targets] if form.scope.data == "following" else [form.starts_at]
         except (ValueError, OverflowError):
             form.start_date.errors.append("The remaining dates exceed the supported calendar. Choose an earlier date.")
