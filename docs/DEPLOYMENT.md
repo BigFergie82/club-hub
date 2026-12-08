@@ -12,7 +12,7 @@ The hosted database already has users, events, rsvps, expenses, and alembic_vers
 
 ## Integration status
 
-The Flask foundation, event and attendance workflows, and `render.yaml` are on `main` through PR #1 (merge commit `4581075`). That commit went live on the existing Free Render service on December 1, 2026. The [expense pull request](https://github.com/BigFergie82/club-hub/pull/2) is pending teammate review and hosted verification.
+The Flask foundation, event and attendance workflows, and `render.yaml` are on `main` through PR #1 (merge commit `4581075`). That commit went live on the existing Free Render service on December 1, 2026. The [expense pull request](https://github.com/BigFergie82/club-hub/pull/2) merged December 1, 2026. Final hosted workflow verification remains to be recorded.
 
 The separate `feature/flask-foundation` branch has a different email-login schema. Use migrations from the username-login implementation on `main` for this deployed database.
 
@@ -64,3 +64,14 @@ Official references:
 - https://supabase.com/docs/guides/api/securing-your-api
 - https://render.com/docs/deploy-flask
 - https://render.com/docs/blueprint-spec
+
+
+## Multi-club rollout
+
+1. Have a teammate review the membership PR. Back up the database and verify that a restore is available before deploying revision `d9f32a7e8100`.
+2. Deploy the application and forward migration together in a maintenance window. Old application code expects `users.role` and must not run against the new schema. The migration creates **Original club**, copies every existing user's role into its membership, and assigns existing events, expenses and invitations to that club. Existing account IDs, password hashes, RSVP IDs, expense links and the active invitation code are preserved.
+3. Keep the same `SECRET_KEY`. Existing sessions must sign in again because sessions now carry an account version. An officer can rename Original club under **Roster → Club settings**.
+4. Verify officer and member access, the original club's events/expenses, new club setup, cross-club role isolation, invitation joins, roster changes, and password recovery. Share both the join URL and code: registration itself no longer requires an invitation.
+5. Run `flask --app clubhub db check`; no schema changes should be detected. New `clubs` and `memberships` tables have RLS enabled and no browser-role grants, consistent with the existing server-only architecture.
+
+This migration is deliberately forward-only. A downgrade cannot safely merge independent clubs or roles; rollback requires restoring the pre-migration backup alongside the old code. This PR does not run migrations against the hosted database. Account recovery requires a previously saved recovery code; no email service or platform-wide administrative reset is introduced. Shared persistent rate-limit storage is still required before scaling beyond the documented demo configuration.

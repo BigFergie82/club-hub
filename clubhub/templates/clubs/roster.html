@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Roster | {{ g.club.name }} | ClubHub{% endblock %}
+{% block content %}
+<div class="toolbar"><h1>Member roster</h1>{% if g.membership.role == 'officer' %}<div class="actions"><a class="button" href="{{ url_for('auth.invitations') }}">Invite members</a><a href="{{ url_for('clubs.settings') }}">Club settings</a></div>{% endif %}</div>
+<form method="get" class="roster-filters"><div><label for="q">Search members</label><input id="q" name="q" type="search" value="{{ search }}" placeholder="Name or username"></div>
+{% if g.membership.role == 'officer' %}<div><label for="status">Membership status</label><select id="status" name="status">{% for value,label in [('active','Active'),('inactive','Inactive'),('all','All members')] %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endif %}<button>Search</button><a href="{{ url_for('clubs.roster') }}">Clear</a></form>
+<p>{{ page.total }} {{ 'member' if page.total == 1 else 'members' }}{{ ' matching your search' if search else '' }}</p>
+{% if page.items %}<div class="table-scroll" tabindex="0" role="region" aria-label="Member roster"><table><thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th>{% if g.membership.role == 'officer' %}<th scope="col">Actions</th>{% endif %}</tr></thead><tbody>
+{% for user in page.items %}{% set membership = memberships[user.id] %}<tr><td>{{ user.name }}{% if user.id == g.user.id %} (you){% endif %}</td><td>{{ user.username }}</td><td>{{ membership.role|capitalize }}</td><td>{{ 'Active' if membership.active else 'Inactive' }}</td>{% if g.membership.role == 'officer' %}<td><a href="{{ url_for('clubs.member', user_id=user.id) }}" aria-label="Manage {{ user.name }}">Manage</a></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p>No members match these filters.</p>{% endif %}
+{% if page.pages > 1 %}<nav class="pagination" aria-label="Roster pages">{% if page.has_prev %}<a href="{{ url_for('clubs.roster', q=search, status=status, page=page.prev_num) }}">Previous</a>{% endif %}<span>Page {{ page.page }} of {{ page.pages }}</span>{% if page.has_next %}<a href="{{ url_for('clubs.roster', q=search, status=status, page=page.next_num) }}">Next</a>{% endif %}</nav>{% endif %}
+{% endblock %}

@@ -2,20 +2,23 @@
 
 A club sports team management application for CSE 4095 — Agentic Programming.
 
-ClubHub helps student athletes and team officers coordinate events, attendance, and team expenses in one place. The MVP serves one team.
+ClubHub helps student athletes and team officers coordinate events, attendance, and team expenses in one place. One account can belong to multiple clubs, with independent member/officer roles for each club.
 
 ## Project status
 
-The foundation, event management, and attendance workflows are on `main` and deployed to [ClubHub](https://club-hub-csjc.onrender.com). The [expense pull request](https://github.com/BigFergie82/club-hub/pull/2) adds officer expense recording, editing, deletion, filtering, and totals. It awaits teammate review and final hosted verification.
+Events, attendance, and expense management are on `main` (expense PR #2 merged December 1, 2026). The multi-club membership change adds self-service club creation, club-specific rosters/invitations, and personal account settings. Hosted deployment of this change requires the migration and review steps in [the deployment guide](docs/DEPLOYMENT.md).
 
 ## MVP
 
 - **Events:** officers create, edit, and delete practices, tournaments, and meetings; members browse upcoming events and details.
 - **Attendance:** signed-in members set or change attending, unavailable, or unsure; officers view totals and participants.
 - **Expenses:** officers create, edit, delete, and filter expenses; review totals by category or event.
-- **Access:** invite-only member account creation, prepared demonstration accounts, session login, password hashing, server-enforced member/officer roles, and CSRF protection.
+- **Clubs:** create a club immediately, become its first officer, invite members, and switch between clubs from **My clubs**.
+- **Rosters:** members view their club's active roster; officers search/filter it, promote/demote officers, and deactivate/reactivate memberships. At least one active officer must remain.
+- **Accounts:** self-service account creation, profile name/password changes, one-time recovery codes, session revocation, password hashing, and CSRF protection. Joining a club requires its officer-shared invitation.
+- **Access:** roles are per club. Events, attendance, expenses, invitations, and summaries are scoped to the selected club.
 
-Payment processing, university integrations, and automatic travel booking are outside scope. Announcements, CSV export, equipment inventory, and multiple teams are stretch goals after the MVP passes verification.
+Payment processing, university integrations, and automatic travel booking are outside scope. Announcements, CSV export, equipment inventory are stretch goals after the MVP passes verification.
 
 ## Planned stack
 
@@ -67,9 +70,13 @@ flask --app clubhub create-demo-user --username member --name "Team Member" --ro
 flask --app clubhub run
 ```
 
-Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts retain their original passwords. Open the local URL printed by Flask. The first screen offers invite-only account creation and a sign-in link for existing accounts.
+Each account command privately prompts for a password (12+ characters) and confirms it. Existing accounts retain their original passwords. Open the local URL printed by Flask. The first screen offers account creation and sign-in. New accounts receive a recovery code to save privately, then continue to **My clubs** to create a club or use an officer-shared join link. Demo account commands attach prepared users to the first club (or create an Original club on an empty database).
 
-To invite someone, sign in as an officer and select **Invite a member** from the dashboard. Generate the club’s five-digit code and share it privately. Multiple new members can use the same code on **Create account**. The club has one active code at a time. Officers can revisit the page to see it or replace it. The code expires after seven days.
+To invite someone, select the intended club, open **Roster → Invite members**, generate a code, and privately share both the club-specific join link and five-digit code. Recipients sign in or create an account, then enter the code on the join page. One code per club is active at a time and expires after seven days. Replacing a code affects only that club. Existing users can join additional clubs with the same account; their roles may differ between clubs.
+
+To start a club, choose **My clubs → Create a club**, enter its name and description, then follow the setup links to invitations, roster, and first event. No approval queue is required. Inactive memberships cannot rejoin through a code; an officer must reactivate them.
+
+**Account settings** changes your display name and password across all clubs. A password change signs out other sessions and rotates your recovery code. **Forgot your password?** accepts your saved single-use recovery code. Existing users should generate a recovery code in Account settings before losing password access. Club officers cannot reset another person's global password.
 
 ```sh
 python -m pytest -q
@@ -83,6 +90,8 @@ Before merging, verify migrations and run the full app suite against a separate 
 
 
 ## Trying events and attendance
+
+Select the intended club from **My clubs** first. The current club is shown above every signed-in page. Forms detect a club switch in another tab before applying changes.
 
 1. Sign in as an officer. Open **Events → Create event**, pick the date, type a time like `7:30 PM`, and save. ClubHub uses EST (UTC−5) year-round.
 2. Open the event to edit its details or review the delete-confirmation screen. Visiting that screen does not delete anything.

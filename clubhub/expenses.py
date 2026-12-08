@@ -1,7 +1,7 @@
 """Officer expense records and totals for the single-team MVP."""
 from decimal import Decimal
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import IntegrityError
 from wtforms import DateField, DecimalField, SelectField, StringField, SubmitField, TextAreaField
@@ -11,6 +11,7 @@ from wtforms.validators import DataRequired, InputRequired, Length, ValidationEr
 from .auth import officer_required
 from .events import ConfirmForm, strip
 from .extensions import db
+from .forms import ClubScopedForm
 from .models import Event, Expense
 from .timeutils import as_est
 
@@ -18,7 +19,7 @@ expenses = Blueprint("expenses", __name__, url_prefix="/expenses")
 MAX_AMOUNT = Decimal("9999999999.99")
 
 
-class ExpenseForm(FlaskForm):
+class ExpenseForm(ClubScopedForm):
     amount = DecimalField("Amount", places=None, validators=[InputRequired()])
     category = StringField("Category", filters=[strip], validators=[DataRequired(), Length(max=80)])
     date = DateField("Date", validators=[InputRequired()])
@@ -42,23 +43,33 @@ class ExpenseFilters(FlaskForm):
 
 
 def event_choices():
-    events = db.session.execute(db.select(Event.id, Event.title, Event.starts_at).order_by(
+    events = db.session.execute(db.select(Event.id, Event.title, Event.starts_at).where(Event.club_id == g.club.id).order_by(
         Event.starts_at.desc(), Event.id.desc()
     ))
     return [SelectChoice(event.id, f"{event.title} ({as_est(event.starts_at):%Y-%m-%d})") for event in events]
+
+
+def find_expense(expense_id):
+    query = db.select(Expense).where(Expense.id == expense_id, Expense.club_id == g.club.id)
+    if request.method == "POST":
+        query = query.with_for_update()
+    expense = db.session.scalar(query)
+    if expense is None:
+        abort(404)
+    return expense
 
 
 @expenses.get("")
 @officer_required
 def index():
     filters = ExpenseFilters(request.args, meta={"csrf": False})
-    categories = db.session.scalars(db.select(Expense.category).distinct().order_by(Expense.category))
+    categories = db.session.scalars(db.select(Expense.category).where(Expense.club_id == g.club.id).distinct().order_by(Expense.category))
     filters.category.choices = [SelectChoice("", "All categories"), *[SelectChoice(name, name) for name in categories]]
     filters.event.choices = [SelectChoice(0, "All events"), SelectChoice(-1, "No linked event"), *event_choices()]
     if not filters.validate():
         abort(400, description="Choose a category and event from the available expense filters.")
 
-    conditions = []
+    conditions = [Expense.club_id == g.club.id]
     if filters.category.data:
         conditions.append(Expense.category == filters.category.data)
     if filters.event.data == -1:
@@ -88,13 +99,13 @@ def index():
 def save(expense_id=None):
     expense = None
     if expense_id is not None:
-        expense = db.get_or_404(Expense, expense_id, with_for_update=request.method == "POST")
+        expense = find_expense(expense_id)
     form = ExpenseForm(obj=expense)
     form.event_id.choices = [SelectChoice(0, "No linked event"), *event_choices()]
     if request.method == "GET" and form.event_id.data is None:
         form.event_id.data = 0
     if form.validate_on_submit():
-        record = expense if expense is not None else Expense()
+        record = expense if expense is not None else Expense(club_id=g.club.id)
         record.amount = form.amount.data
         record.category = form.category.data
         record.date = form.date.data
@@ -116,7 +127,7 @@ def save(expense_id=None):
 @expenses.route("/<int:expense_id>/delete", methods=["GET", "POST"])
 @officer_required
 def delete(expense_id):
-    expense = db.get_or_404(Expense, expense_id, with_for_update=request.method == "POST")
+    expense = find_expense(expense_id)
     form = ConfirmForm()
     if form.validate_on_submit():
         db.session.delete(expense)

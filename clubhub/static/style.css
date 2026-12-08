@@ -64,3 +64,23 @@ select,textarea{font:inherit;width:100%;padding:.7rem;border:1px solid #6b8477;b
   .expense-table .expense-amount { grid-area: amount; font-weight: 700; }
   .expense-actions { grid-area: actions; text-align: right; }
 }
+
+/* Club context, onboarding and member administration */
+.club-context{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0 0 1rem;border-bottom:1px solid #d5e1d8}
+.club-context a{font-weight:600}
+.club-list{list-style:none;padding:0;margin:2rem 0}
+.club-list li{display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:1.5rem 0;border-bottom:1px solid #d5e1d8}
+.club-list h2{margin:0;font-size:1.35rem;font-weight:600}
+.club-list p{margin:.35rem 0;overflow-wrap:anywhere}
+.club-list form{flex-shrink:0}
+.club-form{max-width:42rem}
+.club-form h1{font-size:2rem;margin-top:0}
+.setup-steps{padding-left:1.5rem;margin:2rem 0}
+.setup-steps li{padding:.75rem 0 1.5rem 1rem;border-bottom:1px solid #d5e1d8}
+.setup-steps h2{font-size:1.35rem;font-weight:600}
+.roster-filters{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
+.roster-filters>div{flex:1;min-width:12rem}
+@media(max-width:600px){.club-list li{align-items:flex-start;flex-direction:column;gap:.75rem}.roster-filters>div{flex-basis:100%}}
+
+.club-context span{min-width:0;overflow-wrap:anywhere}
+.club-list h2,.club-form h1{overflow-wrap:anywhere}

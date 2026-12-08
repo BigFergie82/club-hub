@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from clubhub.extensions import db
-from clubhub.models import Event, Expense, RSVP, User
+from clubhub.models import Event, Expense, Membership, RSVP, User
 
 
 def token(response):
@@ -39,7 +39,7 @@ def test_login_logout_and_database_role(client, app):
     # Authorization reads the current DB role, not a role copied into the cookie.
     with app.app_context():
         officer = db.session.scalar(db.select(User).where(User.username == "officer"))
-        officer.role = "member"
+        db.session.get(Membership, (1, officer.id)).role = "member"
         db.session.commit()
     assert client.get("/officer").status_code == 403
 
@@ -72,13 +72,13 @@ def test_passwords_are_hashed_and_deleted_users_lose_access(client, app):
 def test_unique_rsvp_and_event_deletion_preserves_expenses(app):
     with app.app_context():
         user = db.session.scalar(db.select(User).where(User.username == "member"))
-        event = Event(title="Practice", starts_at=datetime.now(timezone.utc), location="Field", description="Team practice")
+        event = Event(club_id=1, title="Practice", starts_at=datetime.now(timezone.utc), location="Field", description="Team practice")
         db.session.add(event)
         db.session.flush()
         event_id, user_id = event.id, user.id
         db.session.add_all([
             RSVP(user_id=user_id, event_id=event_id, response="attending"),
-            Expense(amount=Decimal("12.34"), category="Travel", date=date.today(), description="Bus", event_id=event_id),
+            Expense(club_id=1, amount=Decimal("12.34"), category="Travel", date=date.today(), description="Bus", event_id=event_id),
         ])
         db.session.commit()
         db.session.add(RSVP(user_id=user_id, event_id=event_id, response="unsure"))
@@ -94,8 +94,8 @@ def test_unique_rsvp_and_event_deletion_preserves_expenses(app):
 
 
 @pytest.mark.parametrize("model,values", [
-    (User, {"name": "Bad", "username": "bad", "role": "admin", "password_hash": "unused"}),
-    (Expense, {"amount": Decimal("-1.00"), "category": "Travel", "date": date.today(), "description": "Bad amount"}),
+    (Membership, {"club_id": 1, "user_id": 1, "role": "admin"}),
+    (Expense, {"club_id": 1, "amount": Decimal("-1.00"), "category": "Travel", "date": date.today(), "description": "Bad amount"}),
 ])
 def test_database_rejects_invalid_values(app, model, values):
     with app.app_context():
@@ -107,7 +107,7 @@ def test_database_rejects_invalid_values(app, model, values):
 
 def test_officer_summary_adds_exact_amounts(client, app):
     with app.app_context():
-        db.session.add_all([Expense(amount=amount, category="Travel", date=date.today(), description="Cost")
+        db.session.add_all([Expense(club_id=1, amount=amount, category="Travel", date=date.today(), description="Cost")
                             for amount in (Decimal("0.10"), Decimal("0.20"))])
         db.session.commit()
     sign_in(client, "officer")

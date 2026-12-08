@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Club setup | ClubHub{% endblock %}
+{% block content %}
+<h1>{{ g.club.name }} is ready</h1><p>Step 2 of 2: Invite your members. Your club is active and you are its first officer.</p>
+<ol class="setup-steps">
+  <li><h2>Invite your team</h2><p>Generate a club-specific invitation and share the link and code privately.</p><a class="button" href="{{ url_for('auth.invitations') }}">Invite members</a></li>
+  <li><h2>Manage your roster</h2><p>View members, appoint another officer, and manage membership status.</p><a href="{{ url_for('clubs.roster') }}">View roster</a></li>
+  <li><h2>Plan your first event</h2><p>Add a practice, tournament, or meeting for members to respond to.</p><a href="{{ url_for('events.create') }}">Create an event</a></li>
+</ol><a href="{{ url_for('main.dashboard') }}">Go to club dashboard</a>
+{% endblock %}

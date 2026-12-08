@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Save your recovery code | ClubHub{% endblock %}
+{% block content %}
+<section class="card club-form"><h1>{{ 'Account created' if new_account else 'Save your recovery code' }}</h1><p>Store this code privately in your password manager. It is shown only once and can reset your password once. Any previous code is invalid.</p><label for="recovery-code">Recovery code</label><input id="recovery-code" value="{{ code }}" readonly autocomplete="off" spellcheck="false"><p><a class="button" href="{{ (next_url or url_for('clubs.index')) if new_account else url_for('account.settings') }}">{{ 'Continue to clubs' if new_account else 'Back to account settings' }}</a></p></section>
+{% endblock %}

@@ -29,7 +29,7 @@ def expense_data(**changes):
 @pytest.fixture()
 def event_id(app):
     with app.app_context():
-        event = Event(title="Away tournament", starts_at=datetime(2026, 11, 20, tzinfo=timezone.utc),
+        event = Event(club_id=1, title="Away tournament", starts_at=datetime(2026, 11, 20, tzinfo=timezone.utc),
                       location="Gym", description="Tournament")
         db.session.add(event)
         db.session.commit()
@@ -74,10 +74,10 @@ def test_filters_and_totals_include_all_matching_entries(client, app, event_id):
     login(client)
     with app.app_context():
         db.session.add_all([
-            Expense(amount=Decimal("0.10"), category="Travel", event_id=event_id,
+            Expense(club_id=1, amount=Decimal("0.10"), category="Travel", event_id=event_id,
                     date=date(2026, 11, 20), description="Tournament ticket") for _ in range(21)
         ])
-        db.session.add(Expense(amount=Decimal("0.20"), category="Food", date=date(2026, 11, 20),
+        db.session.add(Expense(club_id=1, amount=Decimal("0.20"), category="Food", date=date(2026, 11, 20),
                                description="Team snacks"))
         db.session.commit()
 

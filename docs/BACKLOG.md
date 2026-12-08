@@ -35,3 +35,18 @@ Status reflects local implementation only, not GitHub integration, deployment, o
 - [ ] Document setup, migrations, demo seeding, hosting, and known limitations.
 - [ ] Demonstrate officer event creation → member RSVP → officer expense entry → reload/new session persistence.
 - [ ] Begin stretch goals only after core acceptance checks pass.
+
+## Requested expansion: club memberships — December 7, 2026
+
+The user's multi-club request supersedes the original single-team boundary. See MULTI_CLUB.md and the latest DECISIONS.md entry.
+
+- [x] Separate global accounts from club-specific roles and active status.
+- [x] Preserve existing data in Original club through a PostgreSQL-compatible migration.
+- [x] Add immediate guided club creation, first-officer membership, and club settings.
+- [x] Add club-specific invitations, join links, and switching between memberships.
+- [x] Add searchable/paginated rosters and officer role/deactivation/reactivation controls.
+- [x] Enforce cross-club isolation for events, attendance, invitations, expenses and totals.
+- [x] Prevent removal of the last active officer, including concurrent PostgreSQL submissions.
+- [x] Add personal name/password changes, single-use recovery codes and session revocation.
+- [x] Verify setup/join/switch and roster management in a local PostgreSQL-backed browser preview, including the 390px mobile roster.
+- [ ] Obtain teammate review, back up the hosted database, deploy, and record hosted acceptance checks.

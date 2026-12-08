@@ -27,20 +27,23 @@ def dashboard():
     if g.user is None:
         return redirect(url_for("auth.register"))
 
+    if g.club is None:
+        return redirect(url_for("clubs.index"))
+
     events = db.session.scalars(db.select(Event).where(
-        Event.starts_at >= datetime.now(timezone.utc)
+        Event.starts_at >= datetime.now(timezone.utc), Event.club_id == g.club.id
     ).order_by(Event.starts_at).limit(10)).all()
     own = dict(db.session.execute(db.select(RSVP.event_id, RSVP.response).where(
         RSVP.user_id == g.user.id, RSVP.event_id.in_([event.id for event in events])
     )).all())
     total = None
-    if g.user.role == "officer":
-        total = db.session.scalar(db.select(db.func.sum(Expense.amount))) or Decimal("0.00")
+    if g.membership.role == "officer":
+        total = db.session.scalar(db.select(db.func.sum(Expense.amount)).where(Expense.club_id == g.club.id)) or Decimal("0.00")
     return render_template("dashboard.html", events=events, own=own, total=total)
 
 
 @main.get("/officer")
 @officer_required
 def officer_summary():
-    total = db.session.scalar(db.select(db.func.sum(Expense.amount))) or Decimal("0.00")
+    total = db.session.scalar(db.select(db.func.sum(Expense.amount)).where(Expense.club_id == g.club.id)) or Decimal("0.00")
     return render_template("officer.html", total=total)

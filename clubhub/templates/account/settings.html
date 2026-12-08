@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% block title %}Account settings | ClubHub{% endblock %}
+{% block content %}
+<h1>Account settings</h1><p>Signed in as {{ g.user.username }}. These settings apply to your account across all clubs.</p>
+<section class="card club-form"><h2>Your name</h2><form method="post">{{ form.hidden_tag() }}{{ field(form.name, 'name') }}{{ form.submit() }}</form></section>
+<section class="card club-form"><h2>Change password</h2><p>Use at least 12 characters. Changing your password signs out other sessions and creates a new recovery code.</p><form method="post" action="{{ url_for('account.password') }}">{{ password_form.hidden_tag() }}{{ field(password_form.current_password, 'current-password') }}{{ field(password_form.password, 'new-password') }}{{ field(password_form.confirm_password, 'new-password') }}{{ password_form.submit() }}</form></section>
+<section class="card club-form"><h2>Account recovery</h2><p>Keep a private recovery code in your password manager. You can use it once to reset your password. Generating a code replaces your previous code.</p><form method="post" action="{{ url_for('account.recovery_code') }}">{{ recovery_form.hidden_tag() }}{{ field(recovery_form.current_password, 'current-password') }}{{ recovery_form.submit() }}</form></section>
+{% endblock %}

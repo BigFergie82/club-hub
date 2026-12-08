@@ -7,7 +7,7 @@ from threading import Barrier
 import pytest
 
 from clubhub.extensions import db
-from clubhub.models import Event, Expense, RSVP, User
+from clubhub.models import Event, Expense, Membership, RSVP, User
 from clubhub.timeutils import as_est, as_utc
 
 
@@ -23,7 +23,7 @@ def login(client, username):
 @pytest.fixture()
 def event_id(app):
     with app.app_context():
-        event = Event(title="Team practice", starts_at=datetime.now(timezone.utc) + timedelta(days=7),
+        event = Event(club_id=1, title="Team practice", starts_at=datetime.now(timezone.utc) + timedelta(days=7),
                       location="North field", description="Bring your equipment.")
         db.session.add(event)
         db.session.commit()
@@ -132,7 +132,7 @@ def test_removing_response_leaves_other_users_intact(client, app, event_id):
         assert client.post(path + "/rsvp/remove", data={"csrf_token": csrf(client, path)}).status_code == 302
     with app.app_context():
         remaining = db.session.scalar(db.select(RSVP))
-        assert db.session.get(User, remaining.user_id).role == "officer"
+        assert db.session.get(Membership, (1, remaining.user_id)).role == "officer"
         assert db.session.scalar(db.select(db.func.count(RSVP.id))) == 1
 
 
@@ -189,7 +189,7 @@ def test_event_delete_cascades_responses_and_preserves_costs_through_route(clien
     with app.app_context():
         member_id = db.session.scalar(db.select(User.id).where(User.username == "member"))
         db.session.add_all([RSVP(user_id=member_id, event_id=event_id, response="attending"),
-                            Expense(event_id=event_id, amount=Decimal("10.25"), category="Travel", date=date.today(), description="Bus")])
+                            Expense(club_id=1, event_id=event_id, amount=Decimal("10.25"), category="Travel", date=date.today(), description="Bus")])
         db.session.commit()
     login(client, "officer")
     path = f"/events/{event_id}"
@@ -207,8 +207,8 @@ def test_upcoming_and_past_filters_and_event_pagination(client, app):
     with app.app_context():
         now = datetime.now(timezone.utc)
         for index in range(21):
-            db.session.add(Event(title=f"Upcoming {index:02}", starts_at=now + timedelta(days=index + 1), location="Field", description="Practice"))
-        db.session.add(Event(title="Past practice", starts_at=now - timedelta(days=1), location="Field", description="Finished"))
+            db.session.add(Event(club_id=1, title=f"Upcoming {index:02}", starts_at=now + timedelta(days=index + 1), location="Field", description="Practice"))
+        db.session.add(Event(club_id=1, title="Past practice", starts_at=now - timedelta(days=1), location="Field", description="Finished"))
         db.session.commit()
     login(client, "member")
     first = client.get("/events")
