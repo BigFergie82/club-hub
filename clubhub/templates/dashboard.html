@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header"><div><h1>Welcome, {{ g.user.name }}</h1><p>Here’s what’s happening at {{ g.club.name }}.</p></div>{% if g.membership.role == 'officer' %}<a class="button" href="{{ url_for('events.create') }}">{{ icon('plus') }}Create event</a>{% endif %}</div>
 <div class="overview-stats">
-  <section class="card overview-stat"><p>Upcoming events</p><strong>{{ upcoming_count }}</strong><a href="{{ url_for('events.index') }}">View schedule</a></section>
+  <section class="card overview-stat"><p>Upcoming events</p><strong>{{ upcoming_count }}</strong><a href="{{ url_for('events.schedule') }}">View schedule</a></section>
   <section class="card overview-stat"><p>Awaiting your RSVP</p><strong>{{ pending_count }}</strong><a href="{{ url_for('events.index', response='pending') }}">Review events</a></section>
   <section class="card overview-stat"><p>Active club members</p><strong>{{ member_count }}</strong><a href="{{ url_for('clubs.roster') }}">View roster</a></section>
 </div>

@@ -54,6 +54,17 @@ class MemberInvite(db.Model):
     )
 
 
+class EventSeries(db.Model):
+    __tablename__ = "event_series"
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False)
+    frequency = db.Column(db.String(12), nullable=False)
+    __table_args__ = (
+        db.UniqueConstraint("id", "club_id", name="uq_event_series_id_club"),
+        db.CheckConstraint("frequency IN ('daily', 'weekly', 'biweekly', 'monthly')", name="valid_frequency"),
+    )
+
+
 class Event(db.Model):
     __tablename__ = "events"
     id = db.Column(db.Integer, primary_key=True)
@@ -62,6 +73,16 @@ class Event(db.Model):
     starts_at = db.Column(db.DateTime(timezone=True), nullable=False, index=True)
     location = db.Column(db.String(250), nullable=False)
     description = db.Column(db.Text, nullable=False)
+    series_id = db.Column(db.Integer)
+    series_position = db.Column(db.Integer)
+    __table_args__ = (
+        db.ForeignKeyConstraint(["series_id", "club_id"], ["event_series.id", "event_series.club_id"],
+                                name="fk_events_series_club"),
+        db.UniqueConstraint("series_id", "series_position", name="uq_events_series_position"),
+        db.CheckConstraint("(series_id IS NULL AND series_position IS NULL) OR "
+                           "(series_id IS NOT NULL AND series_position IS NOT NULL AND series_position >= 0)",
+                           name="valid_series_position"),
+    )
 
 
 class RSVP(db.Model):
