@@ -50,3 +50,14 @@ The user's multi-club request supersedes the original single-team boundary. See 
 - [x] Add personal name/password changes, single-use recovery codes and session revocation.
 - [x] Verify setup/join/switch and roster management in a local PostgreSQL-backed browser preview, including the 390px mobile roster.
 - [ ] Obtain teammate review, back up the hosted database, deploy, and record hosted acceptance checks.
+
+## Requested expansion: recurring schedules and dues — December 8, 2026
+
+- [x] Generate bounded daily/weekly/fortnightly/monthly series with separate RSVPs.
+- [x] Edit or delete one occurrence or it and subsequent series positions, preserving expenses and existing RSVP rules.
+- [x] Add a monthly schedule and mobile agenda with current-club/all-active-clubs views.
+- [x] Create dues charges for a snapshot of the active roster or an individual member.
+- [x] Record partial/full payments, reject overpayments and duplicate submissions, and retain correction reasons.
+- [x] Add member-private balances/history, officer search/status filters, and currency-separated totals.
+- [x] Verify migrations preserve existing records and match models on SQLite/PostgreSQL.
+- [ ] Obtain teammate review, back up the hosted database, deploy, and verify hosted workflows.

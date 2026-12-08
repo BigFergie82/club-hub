@@ -17,6 +17,8 @@ Events, attendance, and expense management are on `main` (expense PR #2 merged D
 - **Rosters:** members view their club's active roster; officers search/filter it, promote/demote officers, and deactivate/reactivate memberships. At least one active officer must remain.
 - **Accounts:** self-service account creation, profile name/password changes, one-time recovery codes, session revocation, password hashing, and CSRF protection. Joining a club requires its officer-shared invitation.
 - **Access:** roles are per club. Events, attendance, expenses, invitations, and summaries are scoped to the selected club.
+- **Recurring schedule:** create daily, weekly, fortnightly, or monthly series; edit one date or that date and following dates. Browse a month calendar or mobile agenda for one club or all your clubs.
+- **Dues:** officers issue roster or individual charges, record partial/full payments, and retain payment corrections. Members view their own balances and history. Totals are grouped by currency.
 
 Payment processing, university integrations, and automatic travel booking are outside scope. Announcements, CSV export, equipment inventory are stretch goals after the MVP passes verification.
 
@@ -109,6 +111,16 @@ See [event and attendance handoff](docs/EVENTS_ATTENDANCE.md).
 2. Save the expense, then filter the history by category, event, or **No linked event**. The total and both breakdowns include every matching entry across all pages.
 3. Edit the expense or delete it from the confirmation page. Members cannot access the expense pages.
 
+
+## Trying recurring events and dues
+
+Officers: choose **Events → Create event → Repeat**, select a frequency, and set **Repeat through**. The series is limited to 104 dates within two years. Each date has its own RSVP; editing/deleting offers **Only this date** or **This and following dates**. Monthly dates use the last available day when needed. Existing EST (UTC−5 year-round) behavior is retained.
+
+Open **Events → Schedule** to choose a month and show the current club or all active club memberships. Desktop uses a calendar; narrow screens use a dated agenda. Opening another club's event switches your workspace to that club.
+
+Open **Dues → Create charge** to set a name, amount, currency, due date, and all active members or one member. Charges include officers; later joiners are not automatically charged. Open a member's charge to record money received outside ClubHub. Partial payments reduce the balance; excess payments are rejected. To correct an entry, void it with a reason, then record a replacement. A charge with no active payment entries can be canceled for all assigned members. Historical entries are retained.
+
+Members see only their own dues for the selected club. Officers see club-wide search, charge/status filters, and totals by currency. This is manual recordkeeping, with no online collection or refunds. See [scheduling and dues](docs/SCHEDULING_DUES.md) for migrations and verification.
 
 ## Hosted demo setup
 

@@ -64,6 +64,16 @@ document.querySelectorAll('[data-copy-target]').forEach((button) => {
 });
 
 const invalidField = document.querySelector('[aria-invalid="true"]');
+const repeatSelect = document.querySelector('#repeat');
+const repeatUntil = document.querySelector('[data-repeat-until]');
+if (repeatSelect && repeatUntil) {
+  const updateRepeat = () => {
+    repeatUntil.hidden = repeatSelect.value === 'none';
+    repeatUntil.querySelector('input').required = repeatSelect.value !== 'none';
+  };
+  repeatSelect.addEventListener('change', updateRepeat);
+  updateRepeat();
+}
 if (invalidField) {
   const section = invalidField.closest('details');
   if (section) section.open = true;

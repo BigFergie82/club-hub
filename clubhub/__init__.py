@@ -64,6 +64,7 @@ def create_app(test_config=None):
     from .expenses import expenses
     from .clubs import clubs
     from .account import account
+    from .dues import dues
     from .timeutils import as_est
 
     app.register_blueprint(auth)
@@ -72,6 +73,7 @@ def create_app(test_config=None):
     app.register_blueprint(expenses)
     app.register_blueprint(clubs)
     app.register_blueprint(account)
+    app.register_blueprint(dues)
     app.jinja_env.filters["est"] = as_est
     app.before_request(load_user)
 

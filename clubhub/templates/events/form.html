@@ -4,9 +4,11 @@
 {% block title %}{{ 'Edit' if event else 'Create' }} event | ClubHub{% endblock %}
 {% block content %}
 <a class="back-link" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">{{ icon('chevron-left') }}{{ 'Event details' if event else 'All events' }}</a>
-<div class="page-header"><div><h1>{{ 'Edit' if event else 'Create' }} event</h1><p>Give your team the details they need. All fields are required.</p></div></div>
+<div class="page-header"><div><h1>{{ 'Edit' if event else 'Create' }} event</h1><p>Give your team the details they need. Event details are required.</p></div></div>
 <form method="post" class="card form-card">{{ form.hidden_tag() }}
 <div class="form-grid"><div class="field-full">{{ field(form.title, placeholder='e.g. Tuesday evening practice') }}</div>{{ field(form.start_date) }}{{ field(form.start_time, hint='Use AM or PM, e.g. 7:30 PM. EST is UTC−5 year-round.', placeholder='7:30 PM') }}<div class="field-full">{{ field(form.location, placeholder='e.g. North field') }}</div><div class="field-full">{{ field(form.description, hint='Include what to bring, where to meet, or any other important details.') }}</div></div>
+{% if not event %}<fieldset class="recurrence-fields"><legend>Schedule</legend><div class="form-grid">{{ field(form.repeat) }}<div data-repeat-until>{{ field(form.repeat_until, hint='Required when repeating. Up to 104 dates within two years. Monthly series use the last day when needed.') }}</div></div></fieldset>
+{% elif event.series_id %}{{ field(form.scope, hint='Each date keeps its existing RSVPs. Choosing following dates reschedules them from this date, including previously customized dates.') }}{% endif %}
 <div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">Cancel</a></div>
 </form>
 {% endblock %}

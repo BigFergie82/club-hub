@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_forms.html' import field %}
+{% from '_icons.html' import icon %}
+{% block title %}Record payment | ClubHub{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dues.detail', assessment_id=assessment.id) }}">{{ icon('chevron-left') }}Charge details</a>
+<div class="page-header"><div><h1>Record a payment</h1><p>{{ member.name }} · {{ charge.title }}</p></div></div>
+<form method="post" class="card form-card">{{ form.hidden_tag() }}<p>Remaining balance: <strong>{{ charge.currency }} {{ '{:,.2f}'.format(balance) }}</strong></p><p class="hint">Record money already received outside ClubHub. Saving this form does not collect a payment.</p><div class="form-grid">{{ field(form.amount, hint='Amount in ' ~ charge.currency, step='0.01', min='0.01', inputmode='decimal') }}{{ field(form.received_on) }}{{ field(form.method) }}{{ field(form.note) }}</div><div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('dues.detail', assessment_id=assessment.id) }}">Cancel</a></div></form>
+{% endblock %}

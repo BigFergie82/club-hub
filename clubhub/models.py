@@ -54,6 +54,17 @@ class MemberInvite(db.Model):
     )
 
 
+class EventSeries(db.Model):
+    __tablename__ = "event_series"
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False)
+    frequency = db.Column(db.String(12), nullable=False)
+    __table_args__ = (
+        db.UniqueConstraint("id", "club_id", name="uq_event_series_id_club"),
+        db.CheckConstraint("frequency IN ('daily', 'weekly', 'biweekly', 'monthly')", name="valid_frequency"),
+    )
+
+
 class Event(db.Model):
     __tablename__ = "events"
     id = db.Column(db.Integer, primary_key=True)
@@ -62,6 +73,16 @@ class Event(db.Model):
     starts_at = db.Column(db.DateTime(timezone=True), nullable=False, index=True)
     location = db.Column(db.String(250), nullable=False)
     description = db.Column(db.Text, nullable=False)
+    series_id = db.Column(db.Integer)
+    series_position = db.Column(db.Integer)
+    __table_args__ = (
+        db.ForeignKeyConstraint(["series_id", "club_id"], ["event_series.id", "event_series.club_id"],
+                                name="fk_events_series_club"),
+        db.UniqueConstraint("series_id", "series_position", name="uq_events_series_position"),
+        db.CheckConstraint("(series_id IS NULL AND series_position IS NULL) OR "
+                           "(series_id IS NOT NULL AND series_position IS NOT NULL AND series_position >= 0)",
+                           name="valid_series_position"),
+    )
 
 
 class RSVP(db.Model):
@@ -86,3 +107,58 @@ class Expense(db.Model):
     description = db.Column(db.Text, nullable=False)
     event_id = db.Column(db.Integer, db.ForeignKey("events.id", ondelete="SET NULL"), nullable=True)
     __table_args__ = (db.CheckConstraint("amount > 0", name="positive_amount"),)
+
+
+class DuesCharge(db.Model):
+    __tablename__ = "dues_charges"
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False, index=True)
+    title = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text, nullable=False, default="", server_default="")
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    currency = db.Column(db.String(3), nullable=False)
+    due_date = db.Column(db.Date, nullable=False)
+    created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=db.func.now())
+    voided_at = db.Column(db.DateTime(timezone=True))
+    void_reason = db.Column(db.String(500))
+    voided_by = db.Column(db.Integer, db.ForeignKey("users.id"))
+    submission_key = db.Column(db.String(64), nullable=False, unique=True)
+    __table_args__ = (
+        db.UniqueConstraint("id", "club_id", name="uq_dues_charges_id_club"),
+        db.CheckConstraint("amount > 0", name="positive_dues_amount"),
+        db.CheckConstraint("currency IN ('USD','CAD','EUR','GBP','AUD')", name="valid_dues_currency"),
+    )
+
+
+class DuesAssessment(db.Model):
+    __tablename__ = "dues_assessments"
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, nullable=False, index=True)
+    charge_id = db.Column(db.Integer, nullable=False)
+    user_id = db.Column(db.Integer, nullable=False)
+    __table_args__ = (
+        db.ForeignKeyConstraint(["charge_id", "club_id"], ["dues_charges.id", "dues_charges.club_id"], name="fk_dues_charge_club"),
+        db.ForeignKeyConstraint(["club_id", "user_id"], ["memberships.club_id", "memberships.user_id"], name="fk_dues_member_club"),
+        db.UniqueConstraint("charge_id", "user_id", name="uq_dues_charge_user"),
+    )
+
+
+class DuesPayment(db.Model):
+    __tablename__ = "dues_payments"
+    id = db.Column(db.Integer, primary_key=True)
+    assessment_id = db.Column(db.Integer, db.ForeignKey("dues_assessments.id"), nullable=False, index=True)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    received_on = db.Column(db.Date, nullable=False)
+    method = db.Column(db.String(20), nullable=False)
+    note = db.Column(db.String(500), nullable=False, default="", server_default="")
+    recorded_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    recorded_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=db.func.now())
+    submission_key = db.Column(db.String(64), nullable=False, unique=True)
+    voided_at = db.Column(db.DateTime(timezone=True))
+    void_reason = db.Column(db.String(500))
+    voided_by = db.Column(db.Integer, db.ForeignKey("users.id"))
+    __table_args__ = (
+        db.CheckConstraint("amount > 0", name="positive_payment_amount"),
+        db.CheckConstraint("method IN ('cash','transfer','check','other')", name="valid_payment_method"),
+    )
