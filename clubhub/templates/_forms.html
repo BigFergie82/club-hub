@@ -1,5 +1,7 @@
-{% macro field(input, autocomplete='off') %}
+{% macro field(input, autocomplete='off', hint=None) %}
+<div class="field">
   {{ input.label }}
-  {{ input(autocomplete=autocomplete, aria_invalid='true' if input.errors else 'false', aria_describedby=input.id ~ '-help') }}
-  <div id="{{ input.id }}-help">{% for error in input.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>
+  {{ input(autocomplete=autocomplete, aria_invalid='true' if input.errors else 'false', aria_describedby=input.id ~ '-help', **kwargs) }}
+  <div id="{{ input.id }}-help">{% if hint %}<small class="hint">{{ hint }}</small>{% endif %}{% for error in input.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+</div>
 {% endmacro %}

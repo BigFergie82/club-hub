@@ -69,15 +69,29 @@ def index():
     period = request.args.get("period", "upcoming")
     if period not in {"upcoming", "past"}:
         abort(400)
+    search = request.args.get("q", "").strip()[:150]
+    response_filter = request.args.get("response", "all")
+    response_choices = [("all", "All responses"), ("pending", "RSVP needed"), *RESPONSES]
+    if response_filter not in {value for value, _ in response_choices}:
+        abort(400)
     now = datetime.now(timezone.utc)
     query = db.select(Event).where(Event.club_id == g.club.id)
     query = query.where(Event.starts_at >= now) if period == "upcoming" else query.where(Event.starts_at < now)
+    if search:
+        query = query.where(db.or_(Event.title.icontains(search, autoescape=True),
+                                   Event.location.icontains(search, autoescape=True)))
+    own_response = db.select(RSVP.id).where(RSVP.event_id == Event.id, RSVP.user_id == g.user.id)
+    if response_filter == "pending":
+        query = query.where(~own_response.exists())
+    elif response_filter != "all":
+        query = query.where(own_response.where(RSVP.response == response_filter).exists())
     query = query.order_by(Event.starts_at, Event.id) if period == "upcoming" else query.order_by(Event.starts_at.desc(), Event.id.desc())
     page = db.paginate(query, per_page=20, max_per_page=20)
     own = dict(db.session.execute(db.select(RSVP.event_id, RSVP.response).where(
         RSVP.user_id == g.user.id, RSVP.event_id.in_([event.id for event in page.items])
     )).all())
-    return render_template("events/index.html", page=page, period=period, own=own)
+    return render_template("events/index.html", page=page, period=period, own=own, search=search,
+                           response_filter=response_filter, response_choices=response_choices)
 
 
 @events.route("/new", methods=["GET", "POST"])

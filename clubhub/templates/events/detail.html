@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_forms.html' import field %}
 {% block title %}{{ event.title }} | ClubHub{% endblock %}
 {% block content %}
-<a href="{{ url_for('events.index') }}">← All events</a>
-<p class="eyebrow">Team event</p><h1>{{ event.title }}</h1>
+<a class="back-link" href="{{ url_for('events.index') }}">{{ icon('chevron-left') }}All events</a>
+<div class="page-header"><div><h1>{{ event.title }}</h1></div>{% if g.membership.role == 'officer' %}<a class="button secondary" href="{{ url_for('events.edit', event_id=event.id) }}">Edit event</a>{% endif %}</div>
 {% set start = event.starts_at|est %}
-<p><time datetime="{{ start.isoformat() }}">{{ start.strftime('%A, %b %d, %Y') }} at {{ start.strftime('%I:%M %p EST').lstrip('0') }}</time> · {{ event.location }}</p>
-{% if g.membership.role == 'officer' %}<div class="actions"><a class="button" href="{{ url_for('events.edit', event_id=event.id) }}">Edit event</a><a href="{{ url_for('events.attendance', event_id=event.id) }}">View attendance</a><a class="danger-link" href="{{ url_for('events.delete', event_id=event.id) }}">Delete event</a></div>{% endif %}
-<div class="detail-grid"><section class="card"><h2>About this event</h2><p class="description">{{ event.description }}</p></section>
-<section class="card"><h2>Your attendance</h2><p>Current response: <strong>{{ own.response|capitalize if own else 'Not responded' }}</strong></p>
-<form method="post" action="{{ url_for('events.save_rsvp', event_id=event.id) }}">{{ form.hidden_tag() }}{{ form.response.label }}{{ form.response() }}{{ form.submit() }}</form>
-{% if own %}<form method="post" action="{{ url_for('events.remove_rsvp', event_id=event.id) }}">{{ clear_form.hidden_tag() }}<button class="secondary">Remove my response</button></form>{% endif %}
+<div class="detail-meta"><span>{{ icon('calendar-days') }}<time datetime="{{ start.isoformat() }}">{{ start.strftime('%A, %b %d, %Y') }} at {{ start.strftime('%I:%M %p EST').lstrip('0') }}</time></span><span>{{ icon('map-pin') }}{{ event.location }}</span></div>
+<div class="detail-grid"><section class="card"><h2>About this event</h2><p class="description">{{ event.description }}</p>{% if g.membership.role == 'officer' %}<div class="form-actions"><a class="button secondary" href="{{ url_for('events.attendance', event_id=event.id) }}">{{ icon('users') }}View attendance</a><a class="danger-link" href="{{ url_for('events.delete', event_id=event.id) }}">Delete event</a></div>{% endif %}</section>
+<section class="card"><h2>Your attendance</h2><p class="hint">Current response: <strong>{{ own.response|capitalize if own else 'Not responded' }}</strong></p>
+<form method="post" action="{{ url_for('events.save_rsvp', event_id=event.id) }}">{{ form.hidden_tag() }}{{ field(form.response) }}<div class="form-actions">{{ form.submit() }}</div></form>
+{% if own %}<form method="post" action="{{ url_for('events.remove_rsvp', event_id=event.id) }}">{{ clear_form.hidden_tag() }}<button class="secondary remove-response">Remove my response</button></form>{% endif %}
 </section></div>
 {% endblock %}

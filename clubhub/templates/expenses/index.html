@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block title %}Expenses | ClubHub{% endblock %}
 {% block content %}
-<div class="toolbar">
-  <h1>Expenses</h1>
+<div class="page-header">
+  <div><h1>Expenses</h1><p>Track and review your club’s recorded costs.</p></div>
   <a class="button" href="{{ url_for('expenses.save') }}">Record expense</a>
 </div>
 
@@ -18,7 +18,7 @@
     <p class="expense-total">{{ 'Filtered total' if filters.category.data or filters.event.data else 'Total recorded' }} <strong>{{ '{:,.2f}'.format(total) }}</strong></p>
   </div>
   {% if page.items %}
-    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-title">
+    <div class="table-scroll table-panel" tabindex="0" role="region" aria-labelledby="history-title">
       <table class="expense-table" role="table">
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Date</th><th role="columnheader" scope="col">Description</th><th role="columnheader" scope="col">Category</th><th role="columnheader" scope="col">Event</th><th role="columnheader" scope="col" class="expense-amount">Amount</th><th role="columnheader" scope="col">Actions</th></tr></thead>
         <tbody role="rowgroup">
@@ -43,9 +43,9 @@
     </nav>
     {% endif %}
   {% elif filters.category.data or filters.event.data %}
-    <p>No expenses match these filters.</p>
+    <div class="card empty-state"><h2>No expenses match these filters.</h2><p>Try a different category or event.</p><a class="button secondary" href="{{ url_for('expenses.index') }}">Clear filters</a></div>
   {% else %}
-    <p>No expenses recorded yet.</p>
+    <div class="card empty-state"><h2>No expenses recorded yet.</h2><p>Keep a history of club costs and review totals here.</p><a class="button secondary" href="{{ url_for('expenses.save') }}">Record your first expense</a></div>
   {% endif %}
 </section>
 

@@ -1,26 +1,62 @@
+{% from '_icons.html' import icon %}
+{% macro nav_link(endpoint, label, symbol, active) -%}
+<a href="{{ url_for(endpoint) }}" class="nav-link" {% if active %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ClubHub{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
-<body>
-  <header><a class="brand" href="{{ url_for('main.dashboard') }}">ClubHub</a>
-  {% if g.user %}<nav aria-label="Main navigation">
-    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-    <a href="{{ url_for('clubs.index') }}">My clubs</a>
+<body class="{{ 'app-page' if g.user else 'auth-page' }}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {% if g.user %}
+  <header class="mobile-header">
+    <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">{{ icon('flag') }}</span>ClubHub</a>
+    <button type="button" class="button secondary mobile-menu-button" data-nav-toggle aria-expanded="false" aria-controls="app-navigation" hidden>{{ icon('menu') }}<span>Menu</span></button>
+  </header>
+  <aside class="sidebar" id="app-navigation" aria-label="Workspace">
+    <a class="brand sidebar-brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">{{ icon('flag') }}</span>ClubHub</a>
     {% if g.club %}
-    <a href="{{ url_for('events.index') }}">Events</a>
-    <a href="{{ url_for('clubs.roster') }}">Roster</a>
-    {% if g.membership.role == 'officer' %}<a href="{{ url_for('expenses.index') }}">Expenses</a>{% endif %}
+    <details class="club-switcher" data-disclosure>
+      <summary><span class="club-switcher-label">Current club<strong>{{ g.club.name }}</strong></span>{{ icon('chevron-down') }}</summary>
+      <div class="club-switcher-options">
+        {% for club in navigation_clubs %}
+        <form method="post" action="{{ url_for('clubs.switch', club_id=club.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="club-option" {% if club.id == g.club.id %}aria-label="Open current club: {{ club.name }}"{% endif %}><span>{{ club.name }}</span>{% if club.id == g.club.id %}{{ icon('check') }}{% endif %}</button></form>
+        {% endfor %}
+        <a href="{{ url_for('clubs.index') }}">Manage my clubs{{ icon('arrow-right') }}</a>
+      </div>
+    </details>
     {% endif %}
-    <a href="{{ url_for('account.settings') }}">Account</a>
-    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sign out</button></form>
-  </nav>{% endif %}</header>
-  <main>
-    {% if g.club %}<div class="club-context"><span>Current club: <strong>{{ g.club.name }}</strong></span><a href="{{ url_for('clubs.index') }}">Switch club</a></div>{% endif %}
-    {% for category, message in get_flashed_messages(with_categories=true) %}<p role="alert">{{ message }}</p>{% endfor %}
+    <nav class="main-navigation" aria-label="Main navigation">
+      {{ nav_link('clubs.index', 'My clubs', 'building-2', request.endpoint in ['clubs.index', 'clubs.create', 'clubs.setup', 'clubs.join']) }}
+      {% if g.club %}
+      <p class="nav-group-label">Club workspace</p>
+      {{ nav_link('main.dashboard', 'Dashboard', 'layout-dashboard', request.endpoint == 'main.dashboard') }}
+      {{ nav_link('events.index', 'Events', 'calendar-days', request.blueprint == 'events') }}
+      {{ nav_link('clubs.roster', 'Roster', 'users', request.endpoint in ['clubs.roster', 'clubs.member', 'clubs.settings', 'auth.invitations']) }}
+      {% if g.membership.role == 'officer' %}{{ nav_link('expenses.index', 'Expenses', 'wallet', request.blueprint == 'expenses') }}{% endif %}
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      {{ nav_link('account.settings', 'Account settings', 'settings', request.blueprint == 'account') }}
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link signout-button" type="submit">{{ icon('log-out') }}<span>Sign out</span></button></form>
+      <div class="signed-in-user"><span>{{ g.user.name }}</span><small>@{{ g.user.username }}</small></div>
+    </div>
+  </aside>
+  {% else %}
+  <aside class="auth-intro">
+    <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">{{ icon('flag') }}</span>ClubHub</a>
+    <div class="auth-intro-content"><h2>More time for<br>your team.</h2><p>A shared home for your clubs, schedules, and the people who make it happen.</p><ul><li>{{ icon('calendar-days') }}<span>Know what’s coming up</span></li><li>{{ icon('users') }}<span>Keep your team connected</span></li><li>{{ icon('building-2') }}<span>All your clubs, one account</span></li></ul></div>
+    <p class="auth-intro-footer">Built for club sports.</p>
+  </aside>
+  {% endif %}
+  <main id="main-content" tabindex="-1">
+    {% if g.user and g.club %}<div class="mobile-club-context"><span>{{ g.club.name }}</span><span class="badge">{{ g.membership.role|capitalize }}</span></div>{% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice notice-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{% if category == 'success' %}{{ icon('check') }}{% endif %}<p>{{ message }}</p></div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

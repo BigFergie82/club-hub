@@ -1,21 +1,12 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_forms.html' import field %}
 {% block title %}{{ 'Edit' if event else 'Create' }} event | ClubHub{% endblock %}
 {% block content %}
-<a href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">← Back</a>
-<p class="eyebrow">Officer workspace</p><h1>{{ 'Edit' if event else 'Create' }} event</h1>
-<p>Share the details your team needs. All fields are required.</p>
+<a class="back-link" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">{{ icon('chevron-left') }}{{ 'Event details' if event else 'All events' }}</a>
+<div class="page-header"><div><h1>{{ 'Edit' if event else 'Create' }} event</h1><p>Give your team the details they need. All fields are required.</p></div></div>
 <form method="post" class="card form-card">{{ form.hidden_tag() }}
-{% for field in [form.title, form.start_date, form.start_time, form.location, form.description] %}
-  {{ field.label }}
-  {% set attributes = dict(aria_invalid='true' if field.errors else 'false') %}
-  {% if field is sameas(form.start_time) %}
-    {{ field(placeholder='7:30 PM', aria_describedby='start-time-hint start_time-errors', **attributes) }}
-    <small class="hint" id="start-time-hint">Type a time with AM or PM. EST is UTC−5 year-round.</small>
-  {% else %}
-    {{ field(aria_describedby=field.id ~ '-errors', **attributes) }}
-  {% endif %}
-  <div id="{{ field.id }}-errors">{% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>
-{% endfor %}
-<div class="actions">{{ form.submit() }}<a href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">Cancel</a></div>
+<div class="form-grid"><div class="field-full">{{ field(form.title, placeholder='e.g. Tuesday evening practice') }}</div>{{ field(form.start_date) }}{{ field(form.start_time, hint='Use AM or PM, e.g. 7:30 PM. EST is UTC−5 year-round.', placeholder='7:30 PM') }}<div class="field-full">{{ field(form.location, placeholder='e.g. North field') }}</div><div class="field-full">{{ field(form.description, hint='Include what to bring, where to meet, or any other important details.') }}</div></div>
+<div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">Cancel</a></div>
 </form>
 {% endblock %}

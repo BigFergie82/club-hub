@@ -1,22 +1,13 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_forms.html' import field %}
 {% set heading = 'Edit expense' if expense else 'Record expense' %}
 {% block title %}{{ heading }} | ClubHub{% endblock %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<form method="post" class="card form-card expense-form">
-  {{ form.hidden_tag() }}
-  {% for field in [form.amount, form.category, form.date, form.description, form.event_id] %}
-    {{ field.label }}
-    {% set attributes = {'aria_describedby': field.id ~ '-errors', 'aria_invalid': 'true' if field.errors else 'false'} %}
-    {% if field is sameas(form.amount) %}
-      {{ field(step='0.01', min='0.01', max='9999999999.99', **attributes) }}
-    {% else %}
-      {{ field(**attributes) }}
-    {% endif %}
-    <div id="{{ field.id }}-errors">
-      {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
-    </div>
-  {% endfor %}
-  <div class="actions">{{ form.submit() }}<a href="{{ url_for('expenses.index') }}">Cancel</a></div>
+<a class="back-link" href="{{ url_for('expenses.index') }}">{{ icon('chevron-left') }}Expense history</a>
+<div class="page-header"><div><h1>{{ heading }}</h1><p>Keep your club’s costs in one place. Linking an event is optional.</p></div></div>
+<form method="post" class="card form-card expense-form">{{ form.hidden_tag() }}
+<div class="form-grid">{{ field(form.amount, hint='Use up to two decimal places.', step='0.01', min='0.01', max='9999999999.99', inputmode='decimal') }}{{ field(form.date) }}<div class="field-full">{{ field(form.category, placeholder='e.g. Travel, equipment, or food') }}</div><div class="field-full">{{ field(form.description, hint='Describe what the expense was for.') }}</div><div class="field-full">{{ field(form.event_id) }}</div></div>
+<div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('expenses.index') }}">Cancel</a></div>
 </form>
 {% endblock %}

@@ -1,25 +1,18 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
 {% block title %}Invite a member | ClubHub{% endblock %}
 {% block content %}
-<section class="card login">
-  <h1>Invite a member</h1>
-  <p>Invite people to {{ g.club.name }}. They can sign in with an existing account or create one first.</p>
-  {% if code %}
-    <p>Share both the join link and code privately. Multiple members can use them.</p>
-    <label for="join-link">Join link</label>
-    <input id="join-link" type="url" value="{{ url_for('clubs.join', club_id=g.club.id, _external=True) }}" readonly>
-    <p><a href="{{ url_for('clubs.join', club_id=g.club.id) }}">Open join page</a></p>
-    <label for="issued-code">Invitation code</label>
-    <input id="issued-code" type="text" value="{{ code }}" readonly>
-    {% set expiry = invite.expires_at|est %}
-    <p>Expires {{ expiry.strftime('%b %d, %Y') }} at {{ expiry.strftime('%I:%M %p EST').lstrip('0') }}. Replacing it prevents new signups with this code.</p>
-  {% else %}
-    <p>Generate a five-digit code for your club. New members can use it for seven days.</p>
-  {% endif %}
-  <form method="post">
-    {{ form.hidden_tag() }}
-    {{ form.submit() }}
-  </form>
-  <p><a href="{{ url_for('main.dashboard') }}">Back to dashboard</a></p>
-</section>
+<a class="back-link" href="{{ url_for('clubs.roster') }}">{{ icon('chevron-left') }}Member roster</a>
+<div class="page-header"><div><h1>Invite a member</h1><p>Bring people into {{ g.club.name }}. They can use an existing account or create one.</p></div></div>
+<div class="invite-layout"><section class="card">
+{% if code %}
+<h2>Share your club invitation</h2><p class="muted">Send both the link and code privately. Multiple members can use them.</p>
+<label for="join-link">Join link</label><div class="copy-field"><input id="join-link" type="url" value="{{ url_for('clubs.join', club_id=g.club.id, _external=True) }}" readonly><button type="button" class="button secondary" data-copy-target="join-link" data-copy-feedback="link-feedback" data-copy-success="Join link copied." hidden>{{ icon('copy') }}Copy link</button></div><p id="link-feedback" class="copy-feedback" role="status"></p>
+<label for="issued-code">Invitation code</label><div class="copy-field"><input class="invitation-code" id="issued-code" type="text" value="{{ code }}" readonly spellcheck="false"><button type="button" class="button secondary" data-copy-target="issued-code" data-copy-feedback="code-feedback" data-copy-success="Invitation code copied." hidden>{{ icon('copy') }}Copy code</button></div><p id="code-feedback" class="copy-feedback" role="status"></p>
+{% set expiry = invite.expires_at|est %}<p class="hint">Expires {{ expiry.strftime('%b %d, %Y') }} at {{ expiry.strftime('%I:%M %p EST').lstrip('0') }}.</p>
+<p><a class="text-link" href="{{ url_for('clubs.join', club_id=g.club.id) }}">Open join page{{ icon('arrow-right') }}</a></p>
+{% else %}<h2>Create an invitation</h2><p class="muted">Generate a five-digit code and join link. Your invitation is valid for seven days.</p>{% endif %}
+<form method="post" class="form-actions">{{ form.hidden_tag() }}{{ form.submit(class_='secondary' if code else '') }}</form>
+{% if code %}<p class="hint">Replacing the code invalidates the previous code. Existing memberships stay active.</p>{% endif %}
+</section></div>
 {% endblock %}

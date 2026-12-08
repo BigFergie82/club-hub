@@ -2,7 +2,7 @@ import os
 from datetime import timedelta
 
 import click
-from flask import Flask
+from flask import Flask, g, render_template
 from sqlalchemy import event
 from sqlalchemy.engine import make_url
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -74,6 +74,30 @@ def create_app(test_config=None):
     app.register_blueprint(account)
     app.jinja_env.filters["est"] = as_est
     app.before_request(load_user)
+
+    @app.context_processor
+    def navigation_context():
+        clubs = []
+        if g.get("user"):
+            clubs = db.session.scalars(db.select(models.Club).join(
+                models.Membership, models.Membership.club_id == models.Club.id
+            ).where(models.Membership.user_id == g.user.id,
+                    models.Membership.active.is_(True)).order_by(models.Club.name, models.Club.id)).all()
+        return {"navigation_clubs": clubs}
+
+    def interface_error(error):
+        messages = {
+            400: ("This form could not be submitted", "Reload the form and try again. Your session may have expired."),
+            403: ("You don’t have access to this page", "Select a club you belong to, or ask a club officer about your access."),
+            404: ("This page could not be found", "The link may be out of date, or this item may belong to another club. Choose your club and try again."),
+            409: ("Your workspace changed", error.description),
+            429: ("Please wait before trying again", "Too many attempts were made. Wait a few minutes, then try again."),
+        }
+        heading, message = messages[error.code]
+        return render_template("error.html", code=error.code, heading=heading, message=message), error.code
+
+    for code in (400, 403, 404, 409, 429):
+        app.register_error_handler(code, interface_error)
 
     @app.after_request
     def security_headers(response):
