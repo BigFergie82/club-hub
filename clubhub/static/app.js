@@ -1,6 +1,19 @@
 // Progressive enhancements. Club/account operations remain native forms.
 document.documentElement.classList.add('js');
 
+const themeSelects = document.querySelectorAll('[data-theme-select]');
+if (window.ClubHubTheme) {
+  const syncThemeControls = () => {
+    themeSelects.forEach((select) => { select.value = window.ClubHubTheme.getPreference(); });
+  };
+  document.querySelectorAll('[data-theme-control]').forEach((control) => { control.hidden = false; });
+  themeSelects.forEach((select) => {
+    select.addEventListener('change', () => window.ClubHubTheme.setPreference(select.value));
+  });
+  window.addEventListener('clubhub:themechange', syncThemeControls);
+  syncThemeControls();
+}
+
 const menuButton = document.querySelector('[data-nav-toggle]');
 const navigation = document.querySelector('#app-navigation');
 if (menuButton && navigation) {
