@@ -1,22 +1,9 @@
 {% extends 'base.html' %}
+{% from '_forms.html' import field %}
 {% block title %}Create account | ClubHub{% endblock %}
 {% block content %}
-<section class="card login">
-  <h1>Create account</h1>
-  <p>Create one account to join multiple clubs or start your own.</p>
-  <p>Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Sign in</a>.</p>
-  <form method="post">
-    {{ form.hidden_tag() }}
-    {% for field, autocomplete in [(form.name, 'name'), (form.username, 'username'), (form.password, 'new-password'), (form.confirm_password, 'new-password')] %}
-      {{ field.label }}
-      {% set attributes = dict(autocomplete=autocomplete, aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-help') %}
-      {{ field(**attributes) }}
-      <div id="{{ field.id }}-help">
-        {% if field is sameas(form.password) %}<small class="hint">Use at least 12 characters.</small>{% endif %}
-        {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
-      </div>
-    {% endfor %}
-    {{ form.submit() }}
-  </form>
+<section class="login"><h1>Create account</h1><p>Join your clubs or start something new.</p>
+<p>Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Sign in</a>.</p>
+<form method="post">{{ form.hidden_tag() }}{{ field(form.name, 'name') }}{{ field(form.username, 'username', hint='Choose the username you’ll use to sign in.', spellcheck='false') }}{{ field(form.password, 'new-password', hint='Use at least 12 characters.') }}{{ field(form.confirm_password, 'new-password') }}{{ form.submit() }}</form>
 </section>
 {% endblock %}

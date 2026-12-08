@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
 {% from '_forms.html' import field %}
 {% block title %}Account settings | ClubHub{% endblock %}
 {% block content %}
-<h1>Account settings</h1><p>Signed in as {{ g.user.username }}. These settings apply to your account across all clubs.</p>
-<section class="card club-form"><h2>Your name</h2><form method="post">{{ form.hidden_tag() }}{{ field(form.name, 'name') }}{{ form.submit() }}</form></section>
-<section class="card club-form"><h2>Change password</h2><p>Use at least 12 characters. Changing your password signs out other sessions and creates a new recovery code.</p><form method="post" action="{{ url_for('account.password') }}">{{ password_form.hidden_tag() }}{{ field(password_form.current_password, 'current-password') }}{{ field(password_form.password, 'new-password') }}{{ field(password_form.confirm_password, 'new-password') }}{{ password_form.submit() }}</form></section>
-<section class="card club-form"><h2>Account recovery</h2><p>Keep a private recovery code in your password manager. You can use it once to reset your password. Generating a code replaces your previous code.</p><form method="post" action="{{ url_for('account.recovery_code') }}">{{ recovery_form.hidden_tag() }}{{ field(recovery_form.current_password, 'current-password') }}{{ recovery_form.submit() }}</form></section>
+<div class="page-header"><div><h1>Account settings</h1><p>Manage your profile and security across all your clubs.</p></div></div>
+<div class="settings-list">
+<section class="card settings-section"><h2>Profile</h2><p>Signed in as <strong>@{{ g.user.username }}</strong>. Your name appears on club rosters.</p><form method="post">{{ form.hidden_tag() }}{{ field(form.name, 'name') }}<div class="form-actions">{{ form.submit() }}</div></form></section>
+<details class="card settings-section" data-disclosure {% if password_form.errors %}open{% endif %}><summary><div><h2>Change password</h2><p>Keep your account secure.</p></div>{{ icon('chevron-down') }}</summary><p>Use at least 12 characters. Changing your password signs out other sessions and creates a new recovery code.</p><form method="post" action="{{ url_for('account.password') }}">{{ password_form.hidden_tag() }}{{ field(password_form.current_password, 'current-password') }}{{ field(password_form.password, 'new-password') }}{{ field(password_form.confirm_password, 'new-password') }}<div class="form-actions">{{ password_form.submit(class_='secondary') }}</div></form></details>
+<details class="card settings-section" data-disclosure {% if recovery_form.errors %}open{% endif %}><summary><div><h2>Account recovery</h2><p>Save a recovery code in case you forget your password.</p></div>{{ icon('chevron-down') }}</summary><p>Keep this private code in your password manager. You can use it once to reset your password. Generating a code replaces your previous one.</p><form method="post" action="{{ url_for('account.recovery_code') }}">{{ recovery_form.hidden_tag() }}{{ field(recovery_form.current_password, 'current-password') }}<div class="form-actions">{{ recovery_form.submit(class_='secondary') }}</div></form></details>
+</div>
 {% endblock %}

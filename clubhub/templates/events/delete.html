@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Delete event | ClubHub{% endblock %}
 {% block content %}
-<p class="eyebrow">Confirm deletion</p><h1>Delete “{{ event.title }}”?</h1>
+<h1>Delete “{{ event.title }}”?</h1>
 <section class="card"><p>This removes the event and its attendance responses. Recorded expenses will be preserved without an event association.</p><p>This action cannot be undone.</p>
 <form method="post">{{ form.hidden_tag() }}<div class="actions"><button class="danger">Delete event</button><a href="{{ url_for('events.detail', event_id=event.id) }}">Cancel and keep event</a></div></form></section>
 {% endblock %}

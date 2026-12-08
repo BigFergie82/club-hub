@@ -1,18 +1,21 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
 {% block title %}My clubs | ClubHub{% endblock %}
 {% block content %}
-<div class="toolbar"><h1>My clubs</h1><a class="button" href="{{ url_for('clubs.create') }}">Create a club</a></div>
-<p>Use one account for all your clubs. Select a club to see its schedule and roster.</p>
-<form method="get" class="roster-filters"><div><label for="q">Find a club</label><input id="q" name="q" type="search" value="{{ search }}" placeholder="Club name"></div><button>Search</button>{% if search %}<a href="{{ url_for('clubs.index') }}">Clear</a>{% endif %}</form>
+<div class="page-header"><div><h1>My clubs</h1><p>One account. A place for every team you’re part of.</p></div><a class="button" href="{{ url_for('clubs.create') }}">{{ icon('plus') }}Create a club</a></div>
+<form method="get" class="filter-bar"><div><label for="q">Find a club</label><div class="search-field">{{ icon('search') }}<input id="q" name="q" type="search" value="{{ search }}" placeholder="Search by club name"></div></div><button>Search</button>{% if search %}<a class="text-link" href="{{ url_for('clubs.index') }}">Clear search</a>{% endif %}</form>
 {% if rows %}
 <ul class="club-list">
 {% for club, membership in rows %}
-  <li><div><h2>{{ club.name }}</h2><p>{{ membership.role|capitalize }} · {{ 'Active' if membership.active else 'Inactive membership' }}</p><p class="description">{{ club.description }}</p></div>
-  {% if membership.active %}<form method="post" action="{{ url_for('clubs.switch', club_id=club.id) }}">{{ form.hidden_tag() }}<button aria-label="Open {{ club.name }}">{{ 'Open current club' if g.club and g.club.id == club.id else 'Open club' }}</button></form>
-  {% else %}<p>Ask a club officer to reactivate your membership.</p>{% endif %}</li>
+{% set current = g.club and g.club.id == club.id %}
+  <li {% if current %}class="is-current"{% endif %}>
+    <span class="club-symbol">{{ icon('flag') }}</span>
+    <div><div class="club-title"><h2>{{ club.name }}</h2>{% if current %}<span class="badge badge-accent">Current club</span>{% endif %}</div><p>{{ membership.role|capitalize }} · {{ 'Active' if membership.active else 'Inactive membership' }}</p>{% if club.description %}<p class="description">{{ club.description }}</p>{% endif %}</div>
+    {% if membership.active %}<form method="post" action="{{ url_for('clubs.switch', club_id=club.id) }}">{{ form.hidden_tag() }}<button class="secondary" aria-label="{{ 'View dashboard for ' if current else 'Open club ' }}{{ club.name }}">{{ 'View dashboard' if current else 'Open club' }}{{ icon('chevron-right') }}</button></form>{% else %}<p class="inactive-note">Ask a club officer to reactivate your membership.</p>{% endif %}
+  </li>
 {% endfor %}
 </ul>
-{% elif search %}<p>No clubs match your search.</p>
-{% else %}<section class="card"><h2>Choose your first club</h2><p>Create a club, or ask an officer to share their club’s join link and invitation code.</p><a href="{{ url_for('clubs.create') }}">Start a club</a></section>{% endif %}
-<section class="card"><h2>Joining another club?</h2><p>Open the join link your officer shared and enter their five-digit invitation code. Your existing memberships stay available here.</p></section>
+{% elif search %}<section class="card empty-state">{{ icon('search') }}<h2>No clubs match “{{ search }}”</h2><p>Try a different name or clear your search to see all your memberships.</p><a class="button secondary" href="{{ url_for('clubs.index') }}">Clear search</a></section>
+{% else %}<section class="card empty-state">{{ icon('building-2') }}<h2>Choose your first club</h2><p>Create a club, or use a join link and code shared by an officer.</p><a class="button secondary" href="{{ url_for('clubs.create') }}">Start a club</a></section>{% endif %}
+<div class="join-help">{{ icon('circle-help') }}<p><strong>Joining another club?</strong>Ask an officer for their club’s join link and invitation code. You can use your existing account.</p></div>
 {% endblock %}

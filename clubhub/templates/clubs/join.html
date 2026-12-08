@@ -3,5 +3,5 @@
 {% block title %}Join {{ club.name }} | ClubHub{% endblock %}
 {% block content %}
 <section class="card login"><h1>Join {{ club.name }}</h1><p class="description">{{ club.description }}</p><p>Enter the invitation code shared by your club officer. You’ll join as a member.</p>
-<form method="post">{{ form.hidden_tag() }}{{ field(form.code) }}{{ form.submit() }}</form><p><a href="{{ url_for('clubs.index') }}">Back to my clubs</a></p></section>
+<form method="post">{{ form.hidden_tag() }}{{ field(form.code, inputmode='numeric', pattern='[0-9]{5}', maxlength=5, hint='Enter the five digits shared by a club officer.') }}{{ form.submit() }}</form><p><a href="{{ url_for('clubs.index') }}">Back to my clubs</a></p></section>
 {% endblock %}

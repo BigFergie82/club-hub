@@ -1,16 +1,10 @@
 {% extends 'base.html' %}
+{% from '_forms.html' import field %}
 {% block title %}Sign in | ClubHub{% endblock %}
 {% block content %}
-<section class="card login"><h1>Sign in</h1>
-<form method="post">
-  {{ form.hidden_tag() }}
-  {{ form.username.label }}{{ form.username(autocomplete='username') }}
-  {% for error in form.username.errors %}<p role="alert">{{ error }}</p>{% endfor %}
-  {{ form.password.label }}{{ form.password(autocomplete='current-password') }}
-  {% for error in form.password.errors %}<p role="alert">{{ error }}</p>{% endfor %}
-  {{ form.submit() }}
-</form>
-<p>New to ClubHub? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a>.</p>
+<section class="login"><h1>Sign in</h1><p>Welcome back. Pick up where your club left off.</p>
+<form method="post">{{ form.hidden_tag() }}{{ field(form.username, 'username', spellcheck='false') }}{{ field(form.password, 'current-password') }}{{ form.submit() }}</form>
 <p><a href="{{ url_for('account.recover') }}">Forgot your password?</a></p>
+<p>New to ClubHub? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a>.</p>
 </section>
 {% endblock %}

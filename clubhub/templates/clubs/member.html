@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import icon %}
 {% from '_forms.html' import field %}
 {% block title %}Manage membership | ClubHub{% endblock %}
 {% block content %}
-<a href="{{ url_for('clubs.roster') }}">Back to roster</a><section class="card club-form"><h1>Manage {{ member.name }}</h1><p>@{{ member.username }} · {{ g.club.name }}</p>
-<p>Officers can manage this club’s events, expenses, invitations, and roster. Inactive members cannot access this club. Their other club memberships and account remain available.</p>
-<form method="post">{{ form.hidden_tag() }}{{ field(form.role) }}{{ field(form.status) }}{{ form.submit() }}</form></section>
+<a class="back-link" href="{{ url_for('clubs.roster') }}">{{ icon('chevron-left') }}Back to roster</a>
+<div class="page-header"><div><h1>Manage {{ member.name }}</h1><p>@{{ member.username }} · {{ g.club.name }}</p></div></div>
+<section class="card club-form"><form method="post">{{ form.hidden_tag() }}{{ field(form.role, hint='Officers can manage events, expenses, invitations, and the roster.') }}{{ field(form.status, hint='Inactive members lose access to this club. Their account and other clubs remain available.') }}<div class="form-actions">{{ form.submit() }}<a class="button secondary" href="{{ url_for('clubs.roster') }}">Cancel</a></div></form></section>
 {% endblock %}

@@ -68,3 +68,8 @@ Use Supabase PostgreSQL in the UConn organization and the Free Render Python web
 User-requested expansion: one account may belong to multiple clubs; club creation is immediate and the creator becomes its first officer. See [MULTI_CLUB.md](MULTI_CLUB.md) for the shared model, route, permission, migration and verification contract. Clubs retain independent invitations, rosters, events and expenses. Membership deactivation affects only that club. Account password changes and recovery are controlled by the account holder and revoke other sessions.
 
 Club context is selected by POST and revalidated from the database on every request. Club writes lock their club row before authorization to serialize officer changes and prevent removing the last active officer concurrently. Hidden form context detects stale forms after a switch in another tab. Names and descriptions are escaped by Jinja. Public account registration does not confer access to any existing club.
+
+
+## Interface cleanup — 2026-12-07
+
+Keep Flask/Jinja and the green identity. Adopt a shared sidebar/mobile navigation shell, direct club switching, semantic CSS tokens, native grouped forms, account security disclosures, and explicit error recovery. Dashboard summaries and event search/RSVP filters are read-only and club-scoped; no migration is required. All membership and officer permission rules remain enforced on the server. See [UI_REFRESH.md](UI_REFRESH.md) for the complete scope, review findings, measurements and verification limits. Lucide symbols are served locally with their upstream license notices, without a runtime icon/CDN dependency.
