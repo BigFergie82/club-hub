@@ -2,7 +2,9 @@
 import calendar
 from datetime import date, datetime, timezone
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+import re
+
+from flask import Blueprint, Response, abort, flash, g, redirect, render_template, request, session, url_for
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +14,7 @@ from wtforms.validators import DataRequired, Length, Optional, ValidationError
 
 from .auth import club_required, login_required, officer_required
 from .extensions import db
+from . import ical
 from .forms import ClubScopedForm
 from .models import Club, Event, EventSeries, Membership, RSVP, User
 from .recurrence import FREQUENCIES, occurrence, recurring_dates
@@ -166,7 +169,42 @@ def detail(event_id):
     form = RSVPForm(response=own.response if own else "unsure")
     series = db.session.get(EventSeries, event.series_id) if event.series_id else None
     return render_template("events/detail.html", event=event, own=own, form=form, clear_form=ConfirmForm(),
-                           recurrence=dict(FREQUENCIES).get(series.frequency) if series else None)
+                           recurrence=dict(FREQUENCIES).get(series.frequency) if series else None,
+                           google_calendar=ical.google_calendar_link(event, event_url(event)))
+
+
+CALENDAR_EXPORT_LIMIT = 500
+
+
+def event_url(event):
+    return url_for("events.detail", event_id=event.id, _external=True)
+
+
+def ics_response(body, filename):
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", filename).strip("-.")[:80] or "events"
+    response = Response(body, mimetype="text/calendar")
+    response.headers["Content-Disposition"] = f'attachment; filename="{safe}.ics"'
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@events.get("/<int:event_id>/calendar.ics")
+@club_required
+def event_calendar(event_id):
+    event = find_event(event_id)
+    body = ical.calendar([event], event_url, request.host.split(":")[0])
+    return ics_response(body, event.title)
+
+
+@events.get("/calendar.ics")
+@club_required
+def club_calendar():
+    """Every upcoming event in the current club, for a one-time calendar import."""
+    rows = db.session.scalars(db.select(Event).where(
+        Event.club_id == g.club.id, Event.starts_at >= datetime.now(timezone.utc),
+    ).order_by(Event.starts_at, Event.id).limit(CALENDAR_EXPORT_LIMIT)).all()
+    body = ical.calendar(rows, event_url, request.host.split(":")[0], name=f"{g.club.name} events")
+    return ics_response(body, f"{g.club.name} events")
 
 
 @events.route("/<int:event_id>/edit", methods=["GET", "POST"])

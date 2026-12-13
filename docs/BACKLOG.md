@@ -61,3 +61,10 @@ The user's multi-club request supersedes the original single-team boundary. See 
 - [x] Add member-private balances/history, officer search/status filters, and currency-separated totals.
 - [x] Verify migrations preserve existing records and match models on SQLite/PostgreSQL.
 - [ ] Obtain teammate review, back up the hosted database, deploy, and verify hosted workflows.
+
+## Requested expansion: calendar export — December 13, 2026
+
+- [x] Download one event or all upcoming club events as `.ics`; add "Add to Google Calendar" on event pages.
+- [x] Scope exports to the current club and active membership, with tests.
+- [ ] Import the files into Apple Calendar, Google Calendar and Outlook to confirm they work there.
+- [ ] Optional: a live subscription feed using per-member secret URLs.
