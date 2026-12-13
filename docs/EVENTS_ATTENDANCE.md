@@ -7,7 +7,7 @@
 - Officers see attendance counts and the participant list.
 - Dashboard event cards link to RSVP controls and show the current user's response; officer dashboard includes recorded expense totals.
 - Forms validate server-side, protected routes check roles, and state-changing requests require CSRF tokens. Client-supplied RSVP user IDs are ignored.
-- Event times are entered and shown in EST (UTC−5 year-round), with UTC instants stored in the database. Officers choose a date and type a time with AM or PM. Event lists are paginated and include empty states and responsive layouts.
+- Event times are entered and shown in US Eastern Time (`America/New_York`: EST in winter, EDT in summer), with UTC instants stored in the database. See the Eastern Time decision of 2026-12-13. Officers choose a date and type a time with AM or PM. Event lists are paginated and include empty states and responsive layouts.
 
 ## Validation
 

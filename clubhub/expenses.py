@@ -13,7 +13,7 @@ from .events import ConfirmForm, strip
 from .extensions import db
 from .forms import ClubScopedForm
 from .models import Event, Expense
-from .timeutils import as_est
+from .timeutils import as_local
 
 expenses = Blueprint("expenses", __name__, url_prefix="/expenses")
 MAX_AMOUNT = Decimal("9999999999.99")
@@ -46,7 +46,7 @@ def event_choices():
     events = db.session.execute(db.select(Event.id, Event.title, Event.starts_at).where(Event.club_id == g.club.id).order_by(
         Event.starts_at.desc(), Event.id.desc()
     ))
-    return [SelectChoice(event.id, f"{event.title} ({as_est(event.starts_at):%Y-%m-%d})") for event in events]
+    return [SelectChoice(event.id, f"{event.title} ({as_local(event.starts_at):%Y-%m-%d})") for event in events]
 
 
 def find_expense(expense_id):

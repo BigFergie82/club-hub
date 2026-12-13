@@ -14,7 +14,7 @@ from .events import strip
 from .extensions import db
 from .forms import ClubScopedForm
 from .models import DuesAssessment, DuesCharge, DuesPayment, Membership, User
-from .timeutils import EST
+from .timeutils import LOCAL_TZ
 
 dues = Blueprint("dues", __name__, url_prefix="/dues")
 CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD"]
@@ -23,7 +23,7 @@ ZERO = Decimal("0.00")
 
 
 def today():
-    return datetime.now(EST).date()
+    return datetime.now(LOCAL_TZ).date()
 
 
 class AmountForm(ClubScopedForm):

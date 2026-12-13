@@ -7,3 +7,4 @@ psycopg[binary]>=3.2,<4
 python-dotenv>=1,<2
 gunicorn>=23,<24
 Flask-Limiter>=4,<5
+tzdata>=2024.1

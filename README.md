@@ -95,7 +95,7 @@ Before merging, verify migrations and run the full app suite against a separate 
 
 Select the intended club from **My clubs** first. The current club is shown above every signed-in page. Forms detect a club switch in another tab before applying changes.
 
-1. Sign in as an officer. Open **Events → Create event**, pick the date, type a time like `7:30 PM`, and save. ClubHub uses EST (UTC−5) year-round.
+1. Sign in as an officer. Open **Events → Create event**, pick the date, type a time like `7:30 PM`, and save. ClubHub uses US Eastern Time and adjusts for daylight saving automatically (EST in winter, EDT in summer).
 2. Open the event to edit its details or review the delete-confirmation screen. Visiting that screen does not delete anything.
 3. Sign out and use a member account. Open the event, choose Attending, Unavailable, or Unsure, and save. Reload or sign in again to verify persistence. Change or remove your response as needed.
 4. Sign in as an officer and open View attendance on that event. Counts and participants reflect stored responses.
@@ -114,7 +114,7 @@ See [event and attendance handoff](docs/EVENTS_ATTENDANCE.md).
 
 ## Trying recurring events and dues
 
-Officers: choose **Events → Create event → Repeat**, select a frequency, and set **Repeat through**. The series is limited to 104 dates within two years. Each date has its own RSVP; editing/deleting offers **Only this date** or **This and following dates**. Monthly dates use the last available day when needed. Existing EST (UTC−5 year-round) behavior is retained.
+Officers: choose **Events → Create event → Repeat**, select a frequency, and set **Repeat through**. The series is limited to 104 dates within two years. Each date has its own RSVP; editing/deleting offers **Only this date** or **This and following dates**. Monthly dates use the last available day when needed. A weekly 7:00 PM series stays at 7:00 PM local time across daylight saving changes.
 
 Open **Events → Schedule** to choose a month and show the current club or all active club memberships. Desktop uses a calendar; narrow screens use a dated agenda. Opening another club's event switches your workspace to that club.
 

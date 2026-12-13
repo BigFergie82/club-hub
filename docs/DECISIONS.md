@@ -93,3 +93,14 @@ Members can add club events to their own calendar apps. Each event page offers a
 Times are written in UTC, so calendar apps show the instant the app stores in each viewer's own time zone. Events have no end time, so exported entries last one hour. UIDs are `event-<id>@<host>`, so re-importing updates an entry instead of duplicating it in apps that support updates. The Google link sends the event's title, time, location and description to Google only when a member clicks it. The export is a one-time download, not a live subscription feed: a subscription would need per-member secret URLs, because calendar apps cannot send the session cookie. That is possible follow-up work.
 
 Validation: `tests/test_calendar_export.py` covers login and club scoping, inactive membership, the past-event exclusion, RFC 5545 escaping, line folding (with multibyte characters) and the Google link. The output also parsed with the `icalendar` Python library. The event page and list were checked visually at 1280px and 390px. Importing into real Apple, Google and Outlook calendars was not tested.
+
+## Eastern Time with daylight saving — 2026-12-13
+
+Supersedes the earlier "EST (UTC−5 year-round)" rule. Event times are entered and shown in `America/New_York`, so they are EST (UTC−5) in winter and EDT (UTC−4) during daylight saving time. Pages show the matching EST/EDT label. Instants are still stored in UTC. Reason: the calendar export converts times correctly, so under fixed EST a 7:00 PM July event appeared at 8:00 PM in members' calendars, and real clocks in the club's area follow daylight saving.
+
+- Recurring series keep the same local wall-clock time across daylight saving changes (a weekly 7:00 PM practice stays at 7:00 PM).
+- A time skipped when clocks spring forward (2:00–2:59 AM on that date) is rejected with a message. A repeated fall-back time (1:00–1:59 AM) uses the first occurrence (EDT).
+- Migration `a7c3d2e41b00` keeps the wall-clock time officers originally typed and recalculates the stored instant for existing events. Only events during daylight saving time move (one hour earlier in UTC). Winter events and all other timestamps are unchanged. It has a downgrade that restores the old values.
+- `tzdata` is added to requirements so the time zone rules don't depend on the host's system files.
+
+Validation: `tests/test_eastern_time.py` covers summer and winter entry and display, calendar export, a weekly series across the spring change, skipped and repeated times, and migration upgrade and downgrade on SQLite. Existing time tests were updated to expect EDT for July. The full suite passed on SQLite and on a local PostgreSQL 16 database. The migration was also run up and down by hand on PostgreSQL 16, with no schema drift. It has not been run against the hosted database. Back up the hosted database before deploying, because startup runs migrations automatically.

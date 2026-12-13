@@ -5,7 +5,7 @@ import pytest
 
 from clubhub.extensions import db
 from clubhub.models import Club, Event, EventSeries, Expense, Membership, RSVP, User
-from clubhub.timeutils import as_est
+from clubhub.timeutils import as_local
 from test_events import csrf, event_data, login
 
 
@@ -29,8 +29,8 @@ def test_series_dates_and_independent_rsvps(client, app, frequency, end, dates):
                           start_date='2027-01-31' if frequency == 'monthly' else '2027-01-15')
     with app.app_context():
         events = db.session.scalars(db.select(Event).order_by(Event.series_position)).all()
-        assert [as_est(e.starts_at).day for e in events] == dates
-        assert all(as_est(e.starts_at).hour == 13 for e in events)
+        assert [as_local(e.starts_at).day for e in events] == dates
+        assert all(as_local(e.starts_at).hour == 13 for e in events)
         assert len({e.series_id for e in events}) == 1
     login(client, 'member')
     assert client.post(f'/events/{first}/rsvp', data={'response':'attending', 'csrf_token':csrf(client,f'/events/{first}')}).status_code == 302
@@ -63,12 +63,12 @@ def test_single_then_following_edits_preserve_ids_responses_and_earlier_dates(cl
     path=f'/events/{ids[1]}/edit'
     assert client.post(path,data=event_data(start_date='2027-01-23',scope='single',csrf_token=csrf(client,path))).status_code==302
     with app.app_context():
-        assert as_est(db.session.get(Event,ids[1]).starts_at).day==23
-        assert as_est(db.session.get(Event,ids[2]).starts_at).day==29
+        assert as_local(db.session.get(Event,ids[1]).starts_at).day==23
+        assert as_local(db.session.get(Event,ids[2]).starts_at).day==29
     assert client.post(path,data=event_data(title='Updated series',start_date='2027-01-24',scope='following',csrf_token=csrf(client,path))).status_code==302
     with app.app_context():
         assert db.session.get(Event, first).title=='Tournament'
-        assert as_est(db.session.get(Event,ids[2]).starts_at).day==31
+        assert as_local(db.session.get(Event,ids[2]).starts_at).day==31
         assert db.session.get(Event,ids[3]).title=='Updated series'
         assert db.session.scalar(db.select(RSVP)).event_id==ids[2]
 

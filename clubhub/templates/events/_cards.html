@@ -2,12 +2,12 @@
 {% macro event_cards(events, own) %}
 <div class="event-grid">
 {% for event in events %}
-{% set start = event.starts_at|est %}
+{% set start = event.starts_at|local %}
 {% set response = own.get(event.id) %}
 <article class="card event-card">
   <div class="event-date">{{ icon('calendar-days') }}<time datetime="{{ start.date().isoformat() }}">{{ start.strftime('%a, %b %d, %Y') }}</time></div>
   <h2><a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a></h2>
-  <p class="event-meta">{{ icon('clock') }}<time datetime="{{ start.isoformat() }}">{{ start.strftime('%I:%M %p EST').lstrip('0') }}</time></p>
+  <p class="event-meta">{{ icon('clock') }}<time datetime="{{ start.isoformat() }}">{{ start.strftime('%I:%M %p %Z').lstrip('0') }}</time></p>
   <p class="event-meta">{{ icon('map-pin') }}<span>{{ event.location }}</span></p>
   <div class="event-card-footer"><span class="badge badge-{{ response or 'pending' }}">{% if response == 'attending' %}{{ icon('check') }}{% endif %}{{ response|capitalize if response else 'RSVP needed' }}</span><a class="text-link" aria-label="{{ 'View event: ' if response else 'Respond to ' }}{{ event.title }}" href="{{ url_for('events.detail', event_id=event.id) }}">{{ 'View event' if response else 'Respond' }}{{ icon('chevron-right') }}</a></div>
 </article>
