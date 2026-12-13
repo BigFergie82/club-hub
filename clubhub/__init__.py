@@ -65,7 +65,7 @@ def create_app(test_config=None):
     from .clubs import clubs
     from .account import account
     from .dues import dues
-    from .timeutils import as_est
+    from .timeutils import as_local
 
     app.register_blueprint(auth)
     app.register_blueprint(main)
@@ -74,7 +74,7 @@ def create_app(test_config=None):
     app.register_blueprint(clubs)
     app.register_blueprint(account)
     app.register_blueprint(dues)
-    app.jinja_env.filters["est"] = as_est
+    app.jinja_env.filters["local"] = as_local
     app.before_request(load_user)
 
     @app.context_processor

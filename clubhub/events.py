@@ -18,7 +18,7 @@ from . import ical
 from .forms import ClubScopedForm
 from .models import Club, Event, EventSeries, Membership, RSVP, User
 from .recurrence import FREQUENCIES, occurrence, recurring_dates
-from .timeutils import EST, as_est
+from .timeutils import LOCAL_TZ, as_local
 
 events = Blueprint("events", __name__, url_prefix="/events")
 RESPONSES = [("attending", "Attending"), ("unavailable", "Unavailable"), ("unsure", "Unsure")]
@@ -30,8 +30,8 @@ def strip(value):
 
 class EventForm(ClubScopedForm):
     title = StringField("Event title", filters=[strip], validators=[DataRequired(), Length(max=150)])
-    start_date = DateField("Date (EST)", validators=[DataRequired()])
-    start_time = StringField("Time (EST)", filters=[strip], validators=[DataRequired(), Length(max=20)])
+    start_date = DateField("Date (Eastern Time)", validators=[DataRequired()])
+    start_time = StringField("Time (Eastern Time)", filters=[strip], validators=[DataRequired(), Length(max=20)])
     location = StringField("Location", filters=[strip], validators=[DataRequired(), Length(max=250)])
     description = TextAreaField("Description", filters=[strip], validators=[DataRequired(), Length(max=5000)])
     submit = SubmitField("Save event")
@@ -43,14 +43,17 @@ class EventForm(ClubScopedForm):
             raise ValidationError("Type a time with AM or PM, such as 7:30 PM.") from None
         if self.start_date.data is not None:
             try:
-                self.starts_at = datetime.combine(self.start_date.data, time, EST).astimezone(timezone.utc)
+                local = datetime.combine(self.start_date.data, time, LOCAL_TZ)
+                self.starts_at = local.astimezone(timezone.utc)
             except OverflowError:
                 raise ValidationError("Choose an earlier date or time.") from None
+            if as_local(self.starts_at).replace(tzinfo=None) != local.replace(tzinfo=None):
+                raise ValidationError("That time is skipped when clocks spring forward. Choose 3:00 AM or later.")
 
 
 class RecurringEventForm(EventForm):
     repeat = SelectField("Repeat", choices=[SelectChoice(value, label) for value, label in FREQUENCIES], default="none")
-    repeat_until = DateField("Repeat through (EST)", validators=[Optional()])
+    repeat_until = DateField("Repeat through", validators=[Optional()])
 
     def validate(self, extra_validators=None):
         valid = super().validate(extra_validators)
@@ -59,7 +62,7 @@ class RecurringEventForm(EventForm):
                 self.repeat_until.errors.append("Choose the last date for this series.")
                 return False
             try:
-                self.dates = recurring_dates(as_est(self.starts_at), self.repeat.data, self.repeat_until.data)
+                self.dates = recurring_dates(as_local(self.starts_at), self.repeat.data, self.repeat_until.data)
             except ValueError as error:
                 self.repeat_until.errors.append(str(error))
                 return False
@@ -214,14 +217,14 @@ def edit(event_id):
     form = EditEventForm(obj=event)
     scope_choices(form, event)
     if request.method == "GET":
-        local_start = as_est(event.starts_at)
+        local_start = as_local(event.starts_at)
         form.start_date.data = local_start.date()
         form.start_time.data = local_start.strftime("%I:%M %p").lstrip("0")
     if form.validate_on_submit():
         targets = following_events(event) if form.scope.data == "following" else [event]
         series = db.session.get(EventSeries, event.series_id) if event.series_id else None
         try:
-            starts = [occurrence(as_est(form.starts_at), series.frequency, target.series_position - event.series_position).astimezone(timezone.utc)
+            starts = [occurrence(as_local(form.starts_at), series.frequency, target.series_position - event.series_position).astimezone(timezone.utc)
                       for target in targets] if form.scope.data == "following" else [form.starts_at]
         except (ValueError, OverflowError):
             form.start_date.errors.append("The remaining dates exceed the supported calendar. Choose an earlier date.")
@@ -257,7 +260,7 @@ def delete(event_id):
 @events.get("/schedule")
 @login_required
 def schedule():
-    today = datetime.now(EST).date()
+    today = datetime.now(LOCAL_TZ).date()
     try:
         month = date.fromisoformat(request.args.get("month", today.strftime("%Y-%m")) + "-01")
         if not 2 <= month.year <= 9998:
@@ -272,14 +275,14 @@ def schedule():
     query = db.select(Event, Club.name).join(Club, Club.id == Event.club_id).join(
         Membership, Membership.club_id == Event.club_id).where(
         Membership.user_id == g.user.id, Membership.active.is_(True),
-        Event.starts_at >= datetime.combine(month, datetime.min.time(), EST),
-        Event.starts_at < datetime.combine(following, datetime.min.time(), EST))
+        Event.starts_at >= datetime.combine(month, datetime.min.time(), LOCAL_TZ),
+        Event.starts_at < datetime.combine(following, datetime.min.time(), LOCAL_TZ))
     if scope == "club":
         query = query.where(Event.club_id == (g.club.id if g.club else -1))
     rows = db.session.execute(query.order_by(Event.starts_at, Event.id)).all()
     days = {}
     for event, club_name in rows:
-        days.setdefault(as_est(event.starts_at).date(), []).append((event, club_name))
+        days.setdefault(as_local(event.starts_at).date(), []).append((event, club_name))
     return render_template("events/schedule.html", month=month, previous=previous, following=following,
         weeks=calendar.Calendar().monthdatescalendar(month.year, month.month), days=days, rows=rows,
         scope=scope, today=today, open_form=ConfirmForm())

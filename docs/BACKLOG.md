@@ -68,3 +68,10 @@ The user's multi-club request supersedes the original single-team boundary. See 
 - [x] Scope exports to the current club and active membership, with tests.
 - [ ] Import the files into Apple Calendar, Google Calendar and Outlook to confirm they work there.
 - [ ] Optional: a live subscription feed using per-member secret URLs.
+
+## Requested change: Eastern Time with daylight saving — December 13, 2026
+
+- [x] Use `America/New_York` (EST/EDT) for entry, display, schedules, recurrence and calendar export.
+- [x] Migrate existing daylight-saving events to keep the time officers typed, with tests.
+- [x] Run the migration up and down against local PostgreSQL 16.
+- [ ] Back up the hosted database before deploying (startup runs migrations automatically).

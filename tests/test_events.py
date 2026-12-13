@@ -8,7 +8,7 @@ import pytest
 
 from clubhub.extensions import db
 from clubhub.models import Event, Expense, Membership, RSVP, User
-from clubhub.timeutils import as_est, as_utc
+from clubhub.timeutils import as_local, as_utc
 
 
 def csrf(client, path):
@@ -228,7 +228,7 @@ def test_event_create_requires_csrf(client, app):
         assert db.session.scalar(db.select(db.func.count(Event.id))) == 0
 
 
-def test_typed_est_time_round_trips_through_utc_storage(client, app):
+def test_typed_eastern_time_round_trips_through_utc_storage(client, app):
     login(client, "officer")
     form = client.get("/events/new")
     assert re.search(r'<input[^>]+name="start_time"[^>]+type="text"', form.text)
@@ -238,8 +238,8 @@ def test_typed_est_time_round_trips_through_utc_storage(client, app):
     assert result.status_code == 302
     path = result.location
     detail = client.get(path)
-    assert "Jul 20, 2027 at 9:30 PM EST" in detail.text
-    assert 'datetime="2027-07-20T21:30:00-05:00"' in detail.text
+    assert "Jul 20, 2027 at 9:30 PM EDT" in detail.text
+    assert 'datetime="2027-07-20T21:30:00-04:00"' in detail.text
     edit_form = client.get(f"{path}/edit")
     assert 'value="2027-07-20"' in edit_form.text
     assert 'value="9:30 PM"' in edit_form.text
@@ -249,12 +249,13 @@ def test_typed_est_time_round_trips_through_utc_storage(client, app):
     assert updated.status_code == 302
     with app.app_context():
         event = db.session.get(Event, int(path.rsplit("/", 1)[-1]))
-        assert as_utc(event.starts_at) == datetime(2027, 7, 21, 2, 30, tzinfo=timezone.utc)
+        assert as_utc(event.starts_at) == datetime(2027, 7, 21, 1, 30, tzinfo=timezone.utc)
 
 
-def test_est_normalizes_existing_aware_and_naive_timestamps():
-    utc_start = datetime(2027, 7, 21, 2, 30)
-    assert as_est(utc_start) == as_est(utc_start.replace(tzinfo=timezone.utc))
-    local_start = as_est(utc_start)
+def test_local_time_normalizes_existing_aware_and_naive_timestamps():
+    utc_start = datetime(2027, 7, 21, 1, 30)
+    assert as_local(utc_start) == as_local(utc_start.replace(tzinfo=timezone.utc))
+    local_start = as_local(utc_start)
     assert local_start.date() == date(2027, 7, 20)
-    assert local_start.strftime("%H:%M %Z") == "21:30 EST"
+    assert local_start.strftime("%H:%M %Z") == "21:30 EDT"
+    assert as_local(datetime(2027, 1, 21, 2, 30)).strftime("%m-%d %H:%M %Z") == "01-20 21:30 EST"
